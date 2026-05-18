@@ -1,0 +1,116 @@
+# Food Price Tracker
+
+Plateforme de suivi des prix alimentaires essentiels sur les marchés locaux (Guinée-Bissau).  
+Stack : **Java 21 / Spring Boot 3.3**, **React 18 / Vite 5**, **PostgreSQL 16**, déploiement **Docker**.
+
+## Fonctionnalités
+
+- Consultation et comparaison des prix du jour, historique 30 jours, panier multi-produits
+- Saisie terrain par les collecteurs (PWA hors ligne + synchronisation)
+- Validation des relevés (approbation, rejet, correction)
+- Alertes prix et notifications push
+- Administration : produits, marchés, utilisateurs, exports CSV/PDF, journal d'audit
+
+## Prérequis
+
+| Outil | Version |
+|-------|---------|
+| Docker & Docker Compose | 24+ |
+| JDK (dev local) | 21 |
+| Node.js (dev local) | 20+ |
+
+## Installation rapide (production)
+
+```bash
+cp .env.prod.example .env.prod
+# Éditer .env.prod : DB_USER, DB_PASS, JWT_SECRET (≥ 32 caractères)
+
+docker compose -f docker-compose.prod.yml --env-file .env.prod build
+docker compose -f docker-compose.prod.yml --env-file .env.prod up -d
+```
+
+Application : **http://localhost** (nginx → API + SPA)  
+Santé API : `curl http://localhost/actuator/health`
+
+## Développement local
+
+```bash
+docker compose up -d postgres
+cd backend && ./mvnw spring-boot:run
+cd frontend && npm install && npm run dev
+```
+
+| Service | URL |
+|---------|-----|
+| Frontend (Docker) | http://localhost:15174 |
+| Frontend (Vite dev) | http://localhost:5173 |
+| API | http://localhost:8082 |
+| Swagger | http://localhost:8082/swagger-ui.html |
+| PostgreSQL | localhost:5434 |
+
+## Variables d'environnement
+
+| Variable | Description | Exemple |
+|----------|-------------|---------|
+| `DB_USER` | Utilisateur PostgreSQL | `foodprice` |
+| `DB_PASS` | Mot de passe PostgreSQL | *(secret)* |
+| `JWT_SECRET` | Clé HMAC JWT (≥ 32 car.) | *(secret)* |
+| `JWT_EXPIRATION` | Durée access token (ms) | `86400000` |
+| `VITE_API_BASE_URL` | URL API frontend (build) | vide = même origine |
+
+## Comptes de test (`V9__test_data.sql`)
+
+Mot de passe commun : **`Password123!`**
+
+| Email | Rôle |
+|-------|------|
+| `admin@foodprice.local` | ADMIN |
+| `collector@foodprice.local` | COLLECTOR |
+| `validator@foodprice.local` | VALIDATOR |
+
+## Tests
+
+```bash
+cd backend && ./mvnw test
+cd frontend && npm test   # Vitest + couverture ≥ 70 % (lib, store, pwa, chartUtils, UI de base)
+```
+
+## Critères MVP (étape 11)
+
+| # | Critère | Statut |
+|---|---------|--------|
+| 1 | Admin : CRUD produits / marchés | OK |
+| 2 | Collecteur : saisie mobile PWA (hors ligne + sync) | OK |
+| 3 | Validateur : approbation / rejet / correction | OK |
+| 4 | Consultation des prix du jour | OK |
+| 5 | Comparaison d’au moins 3 marchés | OK |
+| 6 | Tendance 30 jours (graphique) | OK |
+| 7 | Alertes de prix | OK |
+| 8 | Journalisation des actions critiques (audit) | OK |
+| 9 | API documentée (Swagger UI) | OK |
+| 10 | Docker Compose prod démarre (< 2 min) | OK (`docker compose -f docker-compose.prod.yml up -d`) |
+
+## Structure du projet
+
+```
+backend/          API Spring Boot, Flyway, tests JUnit
+frontend/         SPA React, PWA, Vitest
+docs/             API.md, DEPLOYMENT.md
+docker-compose.yml        Développement
+docker-compose.prod.yml   Production
+```
+
+## Documentation
+
+- [Référence API](docs/API.md)
+- [Guide de déploiement VPS](docs/DEPLOYMENT.md)
+
+## Contribution
+
+1. Fork & branche feature  
+2. `./mvnw test` et `npm test` verts  
+3. Pull request avec description et plan de test
+
+## Licence
+
+Projet académique / MVP — données à titre indicatif.

@@ -1,0 +1,591 @@
+# ============================================================
+#  CURSORRULES – Application de Suivi des Prix Alimentaires
+#  Version 2.0 – Mai 2025
+# ============================================================
+# Ce fichier configure Cursor AI pour le projet food-price-tracker.
+# Il doit être placé à la RACINE du monorepo (même niveau que
+# backend/ et frontend/).
+# ============================================================
+
+
+# ────────────────────────────────────────────────────────────
+# 1. IDENTITÉ DU PROJET
+# ────────────────────────────────────────────────────────────
+
+project:
+  name: food-price-tracker
+  description: >
+    Plateforme web et mobile de collecte, validation, analyse et diffusion
+    des prix quotidiens des produits alimentaires essentiels sur les marchés
+    locaux. Objectifs : transparence des prix, aide à l'achat des ménages,
+    optimisation des approvisionnements des commerçants, outil de surveillance
+    pour ONG et autorités.
+  languages: [Français, Portugais]
+  target_hardware: Serveur local ou VPS modeste (2 CPU, 4 GB RAM)
+
+
+# ────────────────────────────────────────────────────────────
+# 2. STACK TECHNIQUE
+# ────────────────────────────────────────────────────────────
+
+stack:
+  backend:
+    language: Java 21 (LTS – Virtual Threads activés)
+    framework: Spring Boot 3.3.x
+    security: Spring Security 6.x + jjwt 0.12.x (JWT stateless)
+    database: PostgreSQL 16
+    migrations: Flyway 10.x (versionnées, immuables)
+    orm: Spring Data JPA + Hibernate 6
+    mapping: MapStruct 1.6.x
+    validation: Spring Validation (jakarta.validation)
+    cache: Caffeine 3.x (in-process, sans Redis)
+    rate_limiting: Bucket4j
+    export: iText 7 (PDF) + OpenCSV 5.x (CSV)
+    api_docs: Springdoc OpenAPI 2.x (Swagger UI)
+    notifications: Web Push VAPID (nl.martijndwars:web-push)
+    scheduler: Spring @Scheduled
+    testing: JUnit 5 + Mockito + Testcontainers (PostgreSQL)
+    build: Maven (mvnw wrapper)
+
+  frontend:
+    language: TypeScript 5.x (strict mode)
+    framework: React 18.3
+    build: Vite 5.x
+    styling: Tailwind CSS 3.x (utility-first, mobile-first)
+    routing: React Router v6
+    data_fetching: TanStack React Query v5
+    state: Zustand (auth, panier, ville sélectionnée, UI)
+    http: Axios (avec intercepteurs JWT auto-refresh)
+    charts: Recharts 2.x
+    forms: react-hook-form + zod
+    i18n: i18next + react-i18next (namespaces: fr, pt)
+    pwa: vite-plugin-pwa + Workbox (offline, background sync)
+    mobile: PWA + Capacitor 3.x (iOS/Android natif)
+    icons: lucide-react
+    testing: Vitest + @testing-library/react
+
+  infra:
+    containerisation: Docker + Docker Compose
+    reverse_proxy: Nginx (production)
+    ci: GitHub Actions (optionnel)
+
+
+# ────────────────────────────────────────────────────────────
+# 3. ARCHITECTURE & STRUCTURE DES FICHIERS
+# ────────────────────────────────────────────────────────────
+
+structure:
+  root:
+    - .cursorrules          # ce fichier
+    - .gitignore
+    - docker-compose.yml
+    - docker-compose.prod.yml
+    - README.md
+
+  backend: backend/src/main/java/com/foodprice/
+    config/:
+      - SecurityConfig.java       # Spring Security, CORS, filtres
+      - JwtConfig.java            # @ConfigurationProperties jwt
+      - CacheConfig.java          # Caffeine beans et TTLs
+      - OpenApiConfig.java        # Swagger / Springdoc
+      - RateLimitConfig.java      # Bucket4j filters
+      - WebPushConfig.java        # VAPID keys bean
+    security/:
+      - JwtTokenProvider.java     # génération / validation tokens
+      - JwtAuthenticationFilter.java
+      - UserDetailsServiceImpl.java
+    entity/:                      # Une classe par table BDD
+    dto/:                         # Sous-dossiers par domaine (auth/, product/, market/, price/, user/, basket/, alert/)
+    mapper/:                      # Interfaces MapStruct (Entity ↔ DTO)
+    repository/:                  # Interfaces JpaRepository
+    service/:                     # Logique métier (@Service @Transactional)
+    controller/:                  # REST Controllers (@RestController)
+    exception/:
+      - ResourceNotFoundException.java
+      - BusinessException.java
+      - DuplicateEntryException.java
+      - AuthException.java
+      - GlobalExceptionHandler.java   # @RestControllerAdvice
+    scheduler/:                   # Jobs @Scheduled (alertes, rapports)
+    common/:
+      - ApiResponse.java          # wrapper { success, data, message }
+      - PageResponse.java         # wrapper { content, page, size, total }
+
+  backend_resources: backend/src/main/resources/
+    - application.yml
+    - application-dev.yml
+    - application-prod.yml
+    db/migration/:                # V1__... V2__... (IMMUABLES après commit)
+
+  frontend: frontend/src/
+    api/:                         # Hooks React Query par domaine
+      - useAuth.ts
+      - useProducts.ts
+      - useMarkets.ts
+      - usePrices.ts
+      - useCities.ts
+      - useBaskets.ts
+      - useAlerts.ts
+      - useAdmin.ts
+    components/:
+      ui/:                        # Button, Input, Select, Badge, Card, Modal, Toast, DataTable...
+      layout/:                    # Navbar, Sidebar, Layout, AdminLayout, ProtectedRoute
+      charts/:                    # PriceHistoryChart, PriceComparisonChart, TrendIndicator...
+      forms/:                     # Formulaires réutilisables
+      pwa/:                       # PushPermission, useOfflineSync, useInstallPrompt
+    pages/:                       # Une page par route (Home, Login, Prices, Admin/*)
+    store/:
+      - authStore.ts
+      - uiStore.ts
+      - basketStore.ts
+    types/:                       # Interfaces TypeScript (auth.ts, product.ts, price.ts...)
+    utils/:                       # formatters, validators, haversine, constants
+    i18n/:
+      - index.ts
+      - fr.json                   # Toutes les clés en Français
+      - pt.json                   # Toutes les clés en Portugais
+
+
+# ────────────────────────────────────────────────────────────
+# 4. CONTRAINTES ABSOLUES – NON NÉGOCIABLES
+# ────────────────────────────────────────────────────────────
+
+absolute_rules:
+
+  - id: NON_REGRESSION
+    rule: >
+      Ne JAMAIS modifier un fichier déjà existant pour y ajouter une nouvelle
+      fonctionnalité. Toujours créer de nouveaux fichiers (nouveau Service,
+      nouveau Controller, nouvelle migration Flyway). Seules les corrections
+      de bugs sont autorisées sur des fichiers existants.
+
+  - id: FLYWAY_IMMUTABLE
+    rule: >
+      Les migrations Flyway V{N}__*.sql sont IMMUABLES une fois créées.
+      Ne jamais modifier le contenu d'une migration existante.
+      Toute modification de schéma = nouvelle migration V{N+1}__*.sql.
+      Nommage strict : V{numéro}__{description_en_snake_case}.sql
+      Exemples valides : V1__create_cities.sql, V10__add_confidence_index.sql
+
+  - id: DTO_ONLY
+    rule: >
+      Les Controllers et Services ne retournent JAMAIS des Entities JPA
+      directement. Toujours utiliser des DTOs (Records ou classes) et mapper
+      via MapStruct. Aucun @JsonIgnore sur les entités pour masquer des champs.
+
+  - id: RBAC_MANDATORY
+    rule: >
+      Tout endpoint non-public doit porter @PreAuthorize("hasRole('ROLE')")
+      ou @PreAuthorize("hasAnyRole('ROLE1','ROLE2')").
+      Ne jamais laisser un endpoint protégé sans annotation d'autorisation.
+
+  - id: PAGINATION_MANDATORY
+    rule: >
+      Toute liste retournée par un endpoint doit être paginée (Pageable).
+      Retourner PageResponse<T> et non List<T> pour les collections.
+      Taille maximale de page : 50 éléments.
+
+  - id: CUSTOM_EXCEPTIONS
+    rule: >
+      Ne jamais lancer RuntimeException ou Exception directement.
+      Utiliser les exceptions custom définies dans exception/.
+      Le GlobalExceptionHandler gère le mapping vers les codes HTTP appropriés :
+      ResourceNotFoundException → 404
+      DuplicateEntryException   → 409
+      BusinessException          → 422
+      AuthException              → 401
+      AccessDeniedException      → 403
+
+  - id: AUDIT_LOG
+    rule: >
+      Toute action sensible doit être journalisée dans audit_logs :
+      création/modification de prix, validation/rejet, gestion utilisateurs,
+      login/logout, exports. Passer par AuditLogService.log(action, entity, payload).
+
+  - id: TYPESCRIPT_STRICT
+    rule: >
+      Pas de `any` TypeScript. Toutes les interfaces sont dans src/types/.
+      Utiliser des types Union pour les statuts (ex: 'PENDING' | 'APPROVED' | 'REJECTED').
+      Les props de tous les composants React sont typées explicitement.
+
+  - id: I18N_MANDATORY
+    rule: >
+      Aucun texte visible en dur dans les composants React.
+      Toujours utiliser const { t } = useTranslation('namespace').
+      Les clés i18n sont en snake_case et organisées par namespace :
+      common, nav, home, prices, markets, basket, auth, admin, errors, validation.
+
+  - id: MOBILE_FIRST
+    rule: >
+      Tous les composants React sont responsive mobile-first.
+      Taille minimale de viewport supportée : 360px.
+      Touch targets minimum : 44px × 44px.
+      Utiliser les breakpoints Tailwind dans l'ordre : base → sm → md → lg → xl.
+
+  - id: NO_DIRECT_ENTITY_FETCH
+    rule: >
+      Dans les relations JPA, utiliser LAZY loading par défaut (@ManyToOne fetch=LAZY).
+      Pas de @OneToMany bidirectionnel (risque N+1 et boucles de sérialisation).
+      Charger les relations nécessaires via JPQL JOIN FETCH dans le Repository.
+
+
+# ────────────────────────────────────────────────────────────
+# 5. RÔLES & SÉCURITÉ
+# ────────────────────────────────────────────────────────────
+
+roles:
+  VISITOR:
+    description: Consultation publique sans authentification
+    jwt: non requis
+    access: prix publics, comparaison, marchés, produits (lecture seule)
+
+  USER:
+    description: Utilisateur inscrit
+    jwt_expiry: 7 jours
+    access: VISITOR + alertes, paniers, favoris, profil, notifications push
+
+  COLLECTOR:
+    description: Agent de collecte terrain
+    jwt_expiry: 24h
+    access: USER + saisie des prix, brouillons, consultation de ses assignations
+
+  VALIDATOR:
+    description: Validateur des données
+    jwt_expiry: 24h
+    access: COLLECTOR + approbation/rejet/correction de TOUS les relevés, anomalies
+
+  ANALYST:
+    description: Analyste institutionnel (lecture seule avancée)
+    jwt_expiry: 7 jours
+    access: USER + dashboards avancés, statistiques, exports CSV/PDF
+
+  ADMIN:
+    description: Administrateur système
+    jwt_expiry: 4h
+    access: Accès total – référentiels, utilisateurs, règles, audit complet
+
+security:
+  password_hashing: BCrypt strength=12
+  refresh_token: rotation à chaque renouvellement, révocation en base
+  rate_limiting: 100 req/min (public), 30 req/min (/auth/login)
+  cors: liste blanche des origines en production (pas de wildcard)
+  https: obligatoire en production
+
+
+# ────────────────────────────────────────────────────────────
+# 6. CONVENTIONS BACKEND
+# ────────────────────────────────────────────────────────────
+
+backend_conventions:
+
+  naming:
+    entities: PascalCase (ex: PriceEntry, AuditLog)
+    tables: snake_case pluriel (ex: price_entries, audit_logs)
+    columns: snake_case (ex: price_date, confidence_score, created_at)
+    services: NomService.java (ex: PriceEntryService.java)
+    controllers: NomController.java
+    dtos: NomRequest.java / NomResponse.java
+    mappers: NomMapper.java (interface MapStruct)
+    repositories: NomRepository.java
+    exceptions: NomException.java
+
+  service_layer:
+    - Annoter les méthodes modifiantes avec @Transactional
+    - Annoter les méthodes en lecture seule avec @Transactional(readOnly=true)
+    - Ne jamais injecter un Repository directement dans un Controller
+    - La logique métier réside exclusivement dans les Services
+    - Un Service peut appeler un autre Service (pas de cycle)
+
+  controller_layer:
+    - Un Controller par domaine fonctionnel
+    - Retourner ResponseEntity<ApiResponse<T>> sur tous les endpoints
+    - Utiliser @Valid sur tous les paramètres de corps (@RequestBody)
+    - Documenter chaque endpoint avec @Operation et @ApiResponse (Springdoc)
+    - Préfixe URL : /api/v1/ (versioning dans le chemin)
+
+  entity_layer:
+    - Utiliser @CreationTimestamp pour created_at
+    - Utiliser @UpdateTimestamp pour updated_at
+    - Enums Java pour les types PostgreSQL ENUM
+    - @Column(nullable=false) selon les contraintes SQL
+    - @ColumnDefinition("jsonb") pour les champs JSONB PostgreSQL
+    - Pas de logique métier dans les Entities (pas de méthodes métier)
+
+  dto_layer:
+    - Préférer les Java Records pour les DTOs immuables
+    - Annoter les champs obligatoires avec @NotNull, @NotBlank, @Positive selon le cas
+    - Un sous-dossier dto/ par domaine (auth/, product/, market/, price/, user/, basket/, alert/)
+
+  cache:
+    - Cache "products"         TTL 1h    (invalidé sur create/update/delete)
+    - Cache "product-categories" TTL 1h
+    - Cache "markets"          TTL 5min
+    - Cache "cities"           TTL 1h
+    - Cache "prices-today"     TTL 5min  (clé: productId+cityId+date)
+    - Annoter avec @Cacheable, @CacheEvict, @CachePut selon le cas
+
+  api_response_format: |
+    // Succès liste
+    { "success": true, "data": { "content": [...], "page": 0, "size": 20, "total": 150 } }
+    // Succès objet
+    { "success": true, "data": { "id": 1, ... } }
+    // Erreur
+    { "success": false, "message": "Resource not found", "code": "PRODUCT_NOT_FOUND" }
+
+  flyway_migration_template: |
+    -- V{N}__{description}.sql
+    -- Description: [ce que fait cette migration]
+    -- Date: YYYY-MM-DD
+
+    -- Contenu SQL ici
+    -- Toujours inclure un commentaire d'en-tête
+
+
+# ────────────────────────────────────────────────────────────
+# 7. CONVENTIONS FRONTEND
+# ────────────────────────────────────────────────────────────
+
+frontend_conventions:
+
+  naming:
+    components: PascalCase.tsx (ex: PriceHistoryChart.tsx)
+    pages: PascalCase + "Page" (ex: PriceComparisonPage.tsx)
+    hooks: camelCase + "use" (ex: usePriceHistory.ts)
+    stores: camelCase + "Store" (ex: basketStore.ts)
+    types: camelCase.ts (ex: price.ts, market.ts)
+    utils: camelCase.ts (ex: formatPrice.ts, haversine.ts)
+    css_classes: Tailwind uniquement, pas de CSS inline, pas de fichiers .css custom
+
+  component_rules:
+    - Un composant par fichier
+    - Typer toutes les props avec une interface explicite (Props suffix)
+    - Utiliser des composants fonctionnels avec hooks uniquement (pas de classes)
+    - Extraire les composants dès qu'un bloc JSX dépasse ~50 lignes
+    - Éviter useEffect pour la récupération de données → utiliser React Query
+    - Pas de fetch direct → passer par les hooks dans src/api/
+
+  react_query_rules:
+    - queryKey exhaustif : inclure TOUS les paramètres (filtres, pagination, ids)
+    - staleTime produits/marchés : 60 * 60 * 1000 (1h)
+    - staleTime prix : 5 * 60 * 1000 (5min)
+    - Gérer les états loading, error, empty dans chaque composant
+    - Utiliser useMutation pour toutes les opérations d'écriture
+    - Invalider les queryKeys concernées après mutation réussie
+
+  axios_interceptors:
+    - Injecter automatiquement le Bearer token sur toutes les requêtes (authStore)
+    - Sur réponse 401 : tenter un refresh token automatique, puis retry la requête
+    - Sur échec du refresh : logout() et redirection vers /connexion
+
+  i18n_rules:
+    - Namespaces : common, nav, home, prices, markets, basket, auth, admin, errors, validation
+    - Clés en snake_case (ex: "prices.comparison_title", "errors.network_error")
+    - Toujours fournir la clé en fr.json ET pt.json simultanément
+    - Pluralisation via i18next (ex: "{{count}} relevé", "{{count}} relevés")
+    - Dates et nombres formatés selon la locale active
+
+  tailwind_rules:
+    - Mobile-first : écrire d'abord les classes sans préfixe, puis sm:, md:, lg:
+    - Palette principale : primary=#1A5276, secondary=#2E86C1, accent=#27AE60
+    - Couleurs sémantiques : green = baisse de prix, red = hausse, gray = stable
+    - Pas de classes Tailwind arbitraires (pas de bg-[#custom]) sauf exception justifiée
+    - Animations : animate-pulse pour skeletons, transition-colors pour hover
+
+  error_handling:
+    - Afficher un composant EmptyState sur erreur API (pas de console.error seul)
+    - Toast notification sur mutation réussie ou échouée
+    - Skeleton loader (animate-pulse) pendant tout chargement
+    - Page /403 pour les accès non autorisés, /404 pour les ressources introuvables
+
+
+# ────────────────────────────────────────────────────────────
+# 8. BASE DE DONNÉES – RÈGLES
+# ────────────────────────────────────────────────────────────
+
+database_rules:
+
+  - Toutes les tables ont : id BIGSERIAL PK, created_at TIMESTAMPTZ DEFAULT NOW()
+  - Les tables modifiables ont aussi : updated_at TIMESTAMPTZ DEFAULT NOW()
+  - Les suppressions sont toujours des soft deletes via is_active = FALSE
+  - Les enums PostgreSQL sont définis avec CREATE TYPE ... AS ENUM (...)
+  - Les champs JSONB ont un DEFAULT explicite ('[]' ou '{}')
+  - Toutes les FK ont un index dédié
+  - Les timestamps sont stockés en UTC (TIMESTAMPTZ)
+  - Contrainte UNIQUE sur les combinaisons qui doivent être uniques
+
+  performance_indexes:
+    - price_entries(product_id, market_id, price_date DESC)  # consultation prix jour
+    - price_entries(status, price_date)                      # workflow validation
+    - price_entries(collector_id, price_date)                # vue collecteur
+    - alerts(user_id, is_active)                             # traitement alertes
+    - audit_logs(user_id, created_at DESC)                   # historique audit
+    - markets(city_id, is_active)                            # liste marchés par ville
+    - products(category, is_active)                          # catalogue par catégorie
+
+  quality_rules:
+    duplicate_detection: même product_id + market_id + collector_id + price_date
+    anomaly_threshold_default: 50% d'écart vs médiane 7 derniers jours
+    confidence_score_range: 0.0 (très suspect) à 1.0 (très fiable)
+    price_correction: conserver l'originale (status=CORRECTED), créer une nouvelle APPROVED
+
+
+# ────────────────────────────────────────────────────────────
+# 9. API REST – CONVENTIONS
+# ────────────────────────────────────────────────────────────
+
+api_conventions:
+  base_url: /api/v1
+  auth_header: "Authorization: Bearer <access_token>"
+  content_type: application/json; charset=UTF-8
+  pagination_params: "?page=0&size=20&sort=field,asc|desc"
+  versioning: dans le chemin URL (/v1/, /v2/ si breaking change)
+
+  http_codes:
+    200: succès GET / PUT
+    201: succès POST (création)
+    204: succès DELETE (pas de body)
+    400: requête malformée (validation échouée)
+    401: non authentifié
+    403: authentifié mais non autorisé (rôle insuffisant)
+    404: ressource introuvable
+    409: conflit (doublon)
+    422: erreur métier (règle business violée)
+    500: erreur serveur inattendue
+
+  url_patterns:
+    public_read:    /api/v1/{resource}               # GET sans auth
+    user_self:      /api/v1/users/me/{resource}      # ressources de l'utilisateur connecté
+    collector:      /api/v1/collector/{action}        # actions collecteur
+    admin_write:    /api/v1/admin/{resource}          # CRUD admin
+    admin_action:   /api/v1/admin/{resource}/{id}/{action}  # actions sur ressource
+
+
+# ────────────────────────────────────────────────────────────
+# 10. TESTS – STANDARDS MINIMAUX
+# ────────────────────────────────────────────────────────────
+
+testing_standards:
+
+  backend:
+    unit_tests:
+      - Un fichier de test par Service
+      - Couvrir : cas nominal, cas d'erreur, cas limites
+      - Utiliser @Mock + @InjectMocks (Mockito)
+      - Nommage méthode : should_[résultat]_when_[condition]()
+
+    integration_tests:
+      - Utiliser @SpringBootTest + Testcontainers (PostgreSQL réel)
+      - Tester au moins le flux complet d'un module (ex: soumission → validation → consultation)
+      - Utiliser MockMvc pour les tests de Controller
+
+    coverage_target: >70% sur les Services
+
+  frontend:
+    unit_tests:
+      - Tester les hooks React Query avec MSW (mock service worker)
+      - Tester les stores Zustand (actions + état résultant)
+      - Tester les composants critiques (formulaires, tableaux de prix)
+
+    coverage_target: >60% sur les composants de pages
+
+
+# ────────────────────────────────────────────────────────────
+# 11. PERFORMANCE & QUALITÉ
+# ────────────────────────────────────────────────────────────
+
+performance_targets:
+  page_load_3g: < 3 secondes (vue principale)
+  api_response_comparison: < 2 secondes (comparaison marchés)
+  backend_heap: -Xmx512m -Xms256m (contrainte hardware modeste)
+  db_connection_pool: max 10 connexions (HikariCP)
+  frontend_bundle: < 500KB gzippé (code splitting par route)
+
+quality_rules:
+  - Pas de TODO ou FIXME non résolus dans le code livré à chaque étape
+  - Tout endpoint doit avoir au moins un test (happy path)
+  - Toute migration Flyway doit être testée (./mvnw flyway:validate)
+  - Les logs applicatifs utilisent SLF4J (@Slf4j) uniquement, pas System.out.println
+  - Les secrets (JWT_SECRET, DB_PASS, VAPID keys) viennent des variables d'environnement, jamais en dur
+
+
+# ────────────────────────────────────────────────────────────
+# 12. ENVIRONNEMENTS
+# ────────────────────────────────────────────────────────────
+
+environments:
+
+  development:
+    profile: dev
+    database: PostgreSQL local (Docker)
+    jwt_secret: dev-secret-change-in-prod-min-32-chars
+    flyway: migrate automatiquement au démarrage
+    swagger: activé
+    cors: autoriser http://localhost:5173
+
+  production:
+    profile: prod
+    database: PostgreSQL persistant (volume Docker nommé)
+    jwt_secret: variable d'environnement JWT_SECRET (min 64 chars)
+    flyway: migrate automatiquement au démarrage
+    swagger: désactivé (ou protégé par auth)
+    cors: domaine de production uniquement
+    https: obligatoire
+    backup: pg_dump quotidien via cron
+
+  variables_requises:
+    - DB_URL          # jdbc:postgresql://postgres:5432/foodprice
+    - DB_USER         # utilisateur PostgreSQL
+    - DB_PASS         # mot de passe PostgreSQL
+    - JWT_SECRET      # clé HMAC-SHA256 (min 32 chars, 64 recommandé)
+    - JWT_EXPIRATION  # en millisecondes (ex: 86400000 pour 24h)
+    - JWT_REFRESH_EXPIRATION  # ex: 604800000 pour 7 jours
+    - VAPID_PUBLIC_KEY        # clé publique VAPID Web Push
+    - VAPID_PRIVATE_KEY       # clé privée VAPID Web Push
+    - VITE_API_BASE_URL       # URL de l'API backend (frontend)
+
+
+# ────────────────────────────────────────────────────────────
+# 13. INSTRUCTIONS SPÉCIALES POUR CURSOR AI
+# ────────────────────────────────────────────────────────────
+
+cursor_instructions:
+
+  before_generating_code:
+    - Lire le contexte des fichiers ouverts dans l'éditeur
+    - Vérifier si la fonctionnalité demandée n'existe pas déjà (éviter les doublons)
+    - Identifier la migration Flyway la plus récente pour numéroter la suivante
+    - Confirmer le rôle requis avant d'écrire @PreAuthorize
+
+  code_generation_format:
+    - Toujours indiquer le chemin complet du fichier en commentaire d'en-tête
+    - Inclure tous les imports nécessaires (pas de "import ..." incomplets)
+    - Générer le code complet, sans placeholder "// TODO" ni "// à compléter"
+    - Terminer chaque réponse par un récapitulatif des fichiers créés/modifiés
+
+  file_header_template: |
+    // ============================================================
+    // Fichier : {chemin/complet/depuis/racine}
+    // Étape   : {N} – {Nom de l'étape}
+    // Rôle    : {description courte du fichier}
+    // ============================================================
+
+  when_in_doubt:
+    - Préférer créer un nouveau fichier plutôt que modifier un existant
+    - Préférer une nouvelle migration Flyway plutôt que modifier une existante
+    - Demander confirmation avant toute modification d'Entity ou de migration
+
+  validation_checklist: |
+    Avant de soumettre le code généré, vérifier :
+    [ ] Aucune Entity retournée directement depuis un Controller ou Service
+    [ ] Tous les endpoints protégés ont @PreAuthorize
+    [ ] Toutes les listes retournent PageResponse<T>
+    [ ] Les exceptions custom sont utilisées (pas RuntimeException brut)
+    [ ] Les actions sensibles sont journalisées dans audit_logs
+    [ ] Aucun texte visible en dur dans les composants React (i18n)
+    [ ] Les migrations Flyway respectent le nommage V{N}__*.sql
+    [ ] Aucun secret en dur dans le code (variables d'environnement)
+
+
+# ────────────────────────────────────────────────────────────
+# FIN DU FICHIER .cursorrules
+# ────────────────────────────────────────────────────────────

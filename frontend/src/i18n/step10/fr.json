@@ -1,0 +1,95 @@
+{
+  "table": {
+    "empty_title": "Aucune donnée",
+    "empty_description": "Modifiez les filtres ou ajoutez un élément."
+  },
+  "dashboard": {
+    "top_alerts": "Top 5 produits en alerte",
+    "refresh_hint": "Rafraîchissement automatique toutes les 5 minutes"
+  },
+  "products": {
+    "title": "Gestion des produits",
+    "new": "Nouveau produit",
+    "edit": "Modifier",
+    "deactivate": "Désactiver",
+    "activate": "Activer",
+    "columns": {
+      "name": "Nom",
+      "category": "Catégorie",
+      "unit": "Unité",
+      "status": "Statut"
+    },
+    "active": "Actif",
+    "inactive": "Inactif"
+  },
+  "markets": {
+    "title": "Gestion des marchés",
+    "new": "Nouveau marché",
+    "edit": "Modifier",
+    "deactivate": "Désactiver",
+    "filter_city": "Ville",
+    "filter_type": "Type",
+    "columns": {
+      "name": "Nom",
+      "city": "Ville",
+      "type": "Type",
+      "status": "Statut"
+    }
+  },
+  "users": {
+    "title": "Gestion des utilisateurs",
+    "new": "Nouvel utilisateur",
+    "edit": "Modifier",
+    "deactivate": "Désactiver",
+    "reset_password": "Réinitialiser MDP",
+    "filter_role": "Rôle",
+    "filter_status": "Statut",
+    "temp_password": "Mot de passe temporaire",
+    "columns": {
+      "name": "Nom",
+      "email": "Email",
+      "role": "Rôle",
+      "status": "Statut",
+      "last_login": "Dernière connexion"
+    }
+  },
+  "validation": {
+    "title": "Validation des relevés",
+    "tab_pending": "En attente",
+    "tab_anomalies": "Anomalies",
+    "approve": "Approuver",
+    "reject": "Rejeter",
+    "correct": "Corriger",
+    "reject_reason": "Motif du rejet",
+    "correct_price": "Nouveau prix",
+    "correct_reason": "Motif de correction"
+  },
+  "export": {
+    "title": "Exports",
+    "date_from": "Date début",
+    "date_to": "Date fin",
+    "city": "Ville",
+    "products": "Produits",
+    "format": "Format",
+    "download": "Télécharger",
+    "history": "5 derniers exports"
+  },
+  "audit": {
+    "title": "Journal d'audit",
+    "export_csv": "Exporter CSV",
+    "filter_action": "Action",
+    "filter_user": "Utilisateur",
+    "filter_from": "Du",
+    "filter_to": "Au",
+    "columns": {
+      "date": "Date",
+      "user": "Utilisateur",
+      "action": "Action",
+      "entity": "Entité",
+      "ip": "IP"
+    }
+  },
+  "nav": {
+    "export": "Exports"
+  }
+}

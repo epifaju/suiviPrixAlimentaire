@@ -1,0 +1,14 @@
+{
+  "offline": {
+    "mode": "Mode hors ligne",
+    "pending": "{{count}} saisie(s) en attente de synchronisation",
+    "saved_offline": "Relevé enregistré localement — synchronisation à la reconnexion",
+    "synced": "Relevés synchronisés avec succès"
+  },
+  "install": {
+    "button": "Installer l'application"
+  },
+  "footer": {
+    "tagline": "Food Price Tracker — données à titre indicatif"
+  }
+}

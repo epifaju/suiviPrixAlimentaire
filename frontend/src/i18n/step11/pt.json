@@ -1,0 +1,14 @@
+{
+  "offline": {
+    "mode": "Modo offline",
+    "pending": "{{count}} registo(s) à espera de sincronização",
+    "saved_offline": "Registo guardado localmente — sincronização após reconexão",
+    "synced": "Registos sincronizados com sucesso"
+  },
+  "install": {
+    "button": "Instalar aplicação"
+  },
+  "footer": {
+    "tagline": "Food Price Tracker — dados indicativos"
+  }
+}

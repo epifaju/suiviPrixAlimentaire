@@ -1,0 +1,95 @@
+{
+  "table": {
+    "empty_title": "Sem dados",
+    "empty_description": "Altere os filtros ou adicione um item."
+  },
+  "dashboard": {
+    "top_alerts": "Top 5 produtos em alerta",
+    "refresh_hint": "Atualização automática a cada 5 minutos"
+  },
+  "products": {
+    "title": "Gestão de produtos",
+    "new": "Novo produto",
+    "edit": "Editar",
+    "deactivate": "Desativar",
+    "activate": "Ativar",
+    "columns": {
+      "name": "Nome",
+      "category": "Categoria",
+      "unit": "Unidade",
+      "status": "Estado"
+    },
+    "active": "Ativo",
+    "inactive": "Inativo"
+  },
+  "markets": {
+    "title": "Gestão de mercados",
+    "new": "Novo mercado",
+    "edit": "Editar",
+    "deactivate": "Desativar",
+    "filter_city": "Cidade",
+    "filter_type": "Tipo",
+    "columns": {
+      "name": "Nome",
+      "city": "Cidade",
+      "type": "Tipo",
+      "status": "Estado"
+    }
+  },
+  "users": {
+    "title": "Gestão de utilizadores",
+    "new": "Novo utilizador",
+    "edit": "Editar",
+    "deactivate": "Desativar",
+    "reset_password": "Repor palavra-passe",
+    "filter_role": "Função",
+    "filter_status": "Estado",
+    "temp_password": "Palavra-passe temporária",
+    "columns": {
+      "name": "Nome",
+      "email": "Email",
+      "role": "Função",
+      "status": "Estado",
+      "last_login": "Último acesso"
+    }
+  },
+  "validation": {
+    "title": "Validação de preços",
+    "tab_pending": "Pendentes",
+    "tab_anomalies": "Anomalias",
+    "approve": "Aprovar",
+    "reject": "Rejeitar",
+    "correct": "Corrigir",
+    "reject_reason": "Motivo da rejeição",
+    "correct_price": "Novo preço",
+    "correct_reason": "Motivo da correção"
+  },
+  "export": {
+    "title": "Exportações",
+    "date_from": "Data início",
+    "date_to": "Data fim",
+    "city": "Cidade",
+    "products": "Produtos",
+    "format": "Formato",
+    "download": "Transferir",
+    "history": "Últimas 5 exportações"
+  },
+  "audit": {
+    "title": "Registo de auditoria",
+    "export_csv": "Exportar CSV",
+    "filter_action": "Ação",
+    "filter_user": "Utilizador",
+    "filter_from": "De",
+    "filter_to": "Até",
+    "columns": {
+      "date": "Data",
+      "user": "Utilizador",
+      "action": "Ação",
+      "entity": "Entidade",
+      "ip": "IP"
+    }
+  },
+  "nav": {
+    "export": "Exportações"
+  }
+}

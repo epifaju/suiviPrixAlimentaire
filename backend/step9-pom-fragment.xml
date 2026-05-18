@@ -1,0 +1,8 @@
+<!-- Ajouter dans pom.xml (section <dependencies>) pour l'étape 9 -->
+<!--
+<dependency>
+    <groupId>nl.martijndwars</groupId>
+    <artifactId>web-push</artifactId>
+    <version>5.1.1</version>
+</dependency>
+-->

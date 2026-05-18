@@ -1,0 +1,11 @@
+# Étape 1 / 11 – Tests d'intégration
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5434/foodprice
+    username: foodprice
+    password: foodprice_dev
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true

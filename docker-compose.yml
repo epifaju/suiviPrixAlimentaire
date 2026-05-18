@@ -1,0 +1,84 @@
+# Étape 1 – Initialisation projet
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: fpt-postgres
+    environment:
+      POSTGRES_DB: foodprice
+      POSTGRES_USER: ${DB_USER:-foodprice}
+      POSTGRES_PASSWORD: ${DB_PASS:-foodprice_dev}
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-foodprice} -d foodprice"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - fpt-network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: fpt-backend
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      DB_URL: jdbc:postgresql://postgres:5432/foodprice
+      DB_USER: ${DB_USER:-foodprice}
+      DB_PASS: ${DB_PASS:-foodprice_dev}
+      JWT_SECRET: ${JWT_SECRET:-dev-secret-change-in-prod-min-32-chars-long}
+      JWT_EXPIRATION: ${JWT_EXPIRATION:-86400000}
+    ports:
+      - "8082:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health | grep -q '\"status\":\"UP\"' || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 8
+      start_period: 60s
+    networks:
+      - fpt-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        # Vide = appels /api via nginx (évite les soucis CORS)
+        VITE_API_URL: ""
+    container_name: fpt-frontend
+    ports:
+      - "15174:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - fpt-network
+
+  adminer:
+    image: adminer:4
+    container_name: fpt-adminer
+    environment:
+      ADMINER_DEFAULT_SERVER: postgres
+    ports:
+      - "8081:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - fpt-network
+
+volumes:
+  postgres_data:
+    name: fpt_postgres_data
+
+networks:
+  fpt-network:
+    name: fpt-network
