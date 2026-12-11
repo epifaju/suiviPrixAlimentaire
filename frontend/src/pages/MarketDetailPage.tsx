@@ -1,22 +1,36 @@
+import { FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
+import { useReportStockShortage, useStockShortages } from '@/api/usePhase2';
 import { useMarket } from '@/api/useMarkets';
 import { useMarketPriceSheet } from '@/api/usePrices';
 import { Layout } from '@/components/layout/Layout';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
+import { Select } from '@/components/ui/Select';
 import { Spinner } from '@/components/ui/Spinner';
+import { useToast } from '@/components/ui/Toast';
+import { useAuthStore } from '@/store/authStore';
 import { formatPrice } from '@/lib/format';
 import { localizedProductName, localizedUnit } from '@/lib/productLabels';
 import { MarketLocationMap } from '@/components/markets/MarketLocationMap';
 
 export function MarketDetailPage() {
-  const { t, i18n } = useTranslation();
+  const { t, i18n } = useTranslation(['translation', 'phase2']);
+  const toast = useToast();
+  const { isAuthenticated } = useAuthStore();
   const { marketId } = useParams();
   const id = Number(marketId);
   const { data: market, isLoading: loadingMarket } = useMarket(id);
   const { data: sheet, isLoading: loadingSheet } = useMarketPriceSheet(id);
+  const { data: shortages = [] } = useStockShortages(id);
+  const reportShortage = useReportStockShortage();
+  const [showReport, setShowReport] = useState(false);
+  const [productId, setProductId] = useState(0);
+  const [comment, setComment] = useState('');
 
   if (loadingMarket || loadingSheet) {
     return (
@@ -43,10 +57,67 @@ export function MarketDetailPage() {
         <p className="text-slate-600">
           {market.city.name} · {market.address ?? t('markets.address')}
         </p>
-        <div className="mt-2">
+        <div className="mt-2 flex flex-wrap items-center gap-2">
           <Badge variant="info">{market.marketType}</Badge>
+          {isAuthenticated && (
+            <Button type="button" variant="ghost" onClick={() => setShowReport((v) => !v)}>
+              {t('phase2:shortage.report_btn')}
+            </Button>
+          )}
         </div>
       </header>
+
+      {showReport && isAuthenticated && (
+        <Card className="mb-6" header={t('phase2:shortage.report_title')}>
+          <form
+            className="grid gap-3 md:grid-cols-2"
+            onSubmit={async (e: FormEvent) => {
+              e.preventDefault();
+              if (!productId) return;
+              await reportShortage.mutateAsync({ productId, marketId: id, comment });
+              toast.show('success', t('phase2:shortage.success'));
+              setShowReport(false);
+              setComment('');
+            }}
+          >
+            <Select
+              label={t('phase2:shortage.product')}
+              value={String(productId || '')}
+              options={(sheet?.products ?? []).map((row) => ({
+                value: String(row.product.id),
+                label: localizedProductName(row.product.name, row.product.namePt, i18n.language),
+              }))}
+              onChange={(v) => setProductId(Number(v))}
+            />
+            <Input
+              label={t('phase2:shortage.comment')}
+              value={comment}
+              onChange={(ev) => setComment(ev.target.value)}
+            />
+            <div className="md:col-span-2">
+              <Button type="submit" variant="primary" disabled={reportShortage.isPending}>
+                {t('phase2:shortage.submit')}
+              </Button>
+            </div>
+          </form>
+        </Card>
+      )}
+
+      {shortages.length > 0 && (
+        <section className="mb-6">
+          <h2 className="mb-2 text-lg font-semibold">{t('phase2:shortage.active_title')}</h2>
+          <ul className="grid gap-2">
+            {shortages.map((s) => (
+              <li key={s.id}>
+                <Card>
+                  <span className="font-medium">{s.productName}</span>
+                  {s.comment && <p className="text-sm text-slate-600">{s.comment}</p>}
+                </Card>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className="mb-8 grid gap-6 lg:grid-cols-2">
         <Card header={t('markets.schedule')}>

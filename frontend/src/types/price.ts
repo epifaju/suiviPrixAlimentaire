@@ -1,4 +1,6 @@
 import type { EntryStatus, PriceTrend } from './common';
+
+export type EntrySource = 'COLLECTOR' | 'COMMUNITY';
 import type { UserSummaryDto } from './auth';
 import type { ProductResponse } from './product';
 import type { MarketResponse } from './market';
@@ -167,6 +169,7 @@ export interface PriceEntryResponse {
   unit: string;
   priceDate: string;
   status: EntryStatus;
+  source: EntrySource;
   confidenceScore: number;
   comment?: string | null;
   photoUrl?: string | null;

@@ -14,6 +14,7 @@ import com.foodprice.entity.PriceEntry;
 import com.foodprice.entity.PriceValidation;
 import com.foodprice.entity.Product;
 import com.foodprice.entity.User;
+import com.foodprice.entity.enums.EntrySource;
 import com.foodprice.entity.enums.EntryStatus;
 import com.foodprice.exception.DuplicateEntryException;
 import com.foodprice.exception.InvalidEntryStateException;
@@ -148,16 +149,27 @@ public class PriceEntryService {
 
     @Transactional(readOnly = true)
     @PreAuthorize("hasAnyRole('VALIDATOR', 'ADMIN')")
-    public Page<PriceEntryResponse> getPendingValidations(Pageable pageable) {
-        return priceEntryRepository.findByStatus(EntryStatus.PENDING, pageable)
-                .map(entry -> toFullResponse(entry.getId()));
+    public Page<PriceEntryResponse> getPendingValidations(Pageable pageable, EntrySource source) {
+        Page<PriceEntry> page = source == null
+                ? priceEntryRepository.findByStatus(EntryStatus.PENDING, pageable)
+                : priceEntryRepository.findByStatusAndSource(EntryStatus.PENDING, source, pageable);
+        return page.map(entry -> toFullResponse(entry.getId()));
+    }
+
+    @Transactional(readOnly = true)
+    public PriceEntryResponse getEntryById(Long entryId) {
+        return toFullResponse(entryId);
     }
 
     @Transactional(readOnly = true)
     @PreAuthorize("hasAnyRole('VALIDATOR', 'ADMIN')")
-    public Page<PriceEntryResponse> getAnomalies(Pageable pageable) {
-        return priceEntryRepository.findAnomalies(AnomalyDetectionService.anomalyThreshold(), pageable)
-                .map(entry -> toFullResponse(entry.getId()));
+    public Page<PriceEntryResponse> getAnomalies(Pageable pageable, EntrySource source) {
+        BigDecimal threshold = AnomalyDetectionService.anomalyThreshold();
+        Page<PriceEntry> page = source == null
+                ? priceEntryRepository.findAnomalies(threshold, pageable)
+                : priceEntryRepository.findByStatusAndSourceAndConfidenceScoreLessThan(
+                        EntryStatus.PENDING, source, threshold, pageable);
+        return page.map(entry -> toFullResponse(entry.getId()));
     }
 
     private PriceEntryResponse approveEntry(
@@ -239,6 +251,7 @@ public class PriceEntryService {
         correctedEntry.setConfidenceScore(BigDecimal.ONE);
         correctedEntry.setComment(entry.getComment());
         correctedEntry.setPhotoUrl(entry.getPhotoUrl());
+        correctedEntry.setSource(entry.getSource());
         priceEntryRepository.save(correctedEntry);
 
         auditLogService.log(
@@ -292,6 +305,7 @@ public class PriceEntryService {
                 base.unit(),
                 base.priceDate(),
                 base.status(),
+                base.source(),
                 base.confidenceScore(),
                 base.comment(),
                 base.photoUrl(),

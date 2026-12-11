@@ -9,6 +9,7 @@ import i18n from './i18n';
 import './i18n/registerStep9';
 import './i18n/registerStep10';
 import './i18n/registerStep11';
+import './i18n/registerPhase2';
 import { registerSW } from 'virtual:pwa-register';
 import './index.css';
 

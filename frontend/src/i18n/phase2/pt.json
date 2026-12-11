@@ -1,0 +1,53 @@
+{
+  "nav": {
+    "contribute": "Contribuir",
+    "insights": "Observatório"
+  },
+  "contribute": {
+    "title": "Contribuir com um preço",
+    "subtitle": "Partilhe um preço observado num mercado. O seu registo será validado antes da publicação (máx. 5/dia).",
+    "submit": "Enviar",
+    "success": "Obrigado! A sua contribuição aguarda validação.",
+    "limit": "Limite diário atingido (5 contribuições). Tente amanhã.",
+    "login_required": "Inicie sessão para contribuir.",
+    "market": "Mercado",
+    "unit": "Unidade",
+    "date": "Data",
+    "price": "Preço observado"
+  },
+  "shortage": {
+    "report_title": "Reportar rutura",
+    "report_btn": "Rutura de stock",
+    "product": "Produto",
+    "comment": "Comentário (opcional)",
+    "submit": "Reportar",
+    "success": "Reporte registado.",
+    "active_title": "Ruturas reportadas"
+  },
+  "forecast": {
+    "title": "Previsão (14 dias)",
+    "current": "Preço recente",
+    "predicted": "Estimativa",
+    "variation": "Variação estimada",
+    "disclaimer": "Estimativa indicativa com base no histórico validado — não constitui aconselhamento financeiro.",
+    "unavailable": "Histórico insuficiente para previsão."
+  },
+  "insights": {
+    "title": "Observatório de preços",
+    "subtitle": "Vista agregada para parceiros e cidadãos — Guiné-Bissau",
+    "entries_today": "Registos hoje",
+    "approval_rate": "Taxa de aprovação (7 d)",
+    "volatile": "Produtos mais voláteis",
+    "shortages": "Ruturas ativas",
+    "no_shortages": "Nenhuma rutura reportada recentemente.",
+    "no_volatile": "Dados insuficientes para calcular a volatilidade.",
+    "disclaimer": "Dados indicativos; contribuições comunitárias requerem validação.",
+    "heatmap_title": "Mapa de preços (7 dias)",
+    "heatmap_subtitle": "Comparação por produto e mercado — verde = mais barato, vermelho = mais caro (cidade selecionada).",
+    "heatmap_product": "Produto",
+    "heatmap_empty": "Sem preços validados neste período para a cidade escolhida.",
+    "heatmap_cheap": "Mais barato",
+    "heatmap_expensive": "Mais caro",
+    "avg": "Méd."
+  }
+}

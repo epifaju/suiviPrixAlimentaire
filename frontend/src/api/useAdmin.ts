@@ -3,7 +3,7 @@ import { apiClient, unwrapApi } from '@/lib/apiClient';
 import { STALE_TIME_PRICES } from '@/lib/constants';
 import type { DashboardStatsDto, ProductVolatilityDto } from '@/types/alert';
 import type { ApiResponse, PageResponse } from '@/types/common';
-import type { PriceEntryResponse } from '@/types/price';
+import type { EntrySource, PriceEntryResponse } from '@/types/price';
 
 export function useDashboardStats() {
   return useQuery({
@@ -16,28 +16,28 @@ export function useDashboardStats() {
   });
 }
 
-export function usePendingValidations(page = 0, size = 20) {
+export function usePendingValidations(page = 0, size = 20, source?: EntrySource) {
   return useQuery({
-    queryKey: ['admin', 'validations', 'pending', { page, size }],
+    queryKey: ['admin', 'validations', 'pending', { page, size, source }],
     queryFn: () =>
       unwrapApi(
         apiClient.get<ApiResponse<PageResponse<PriceEntryResponse>>>(
           '/api/v1/admin/validations/pending',
-          { params: { page, size } },
+          { params: { page, size, ...(source ? { source } : {}) } },
         ),
       ),
     staleTime: STALE_TIME_PRICES,
   });
 }
 
-export function useAnomalies(page = 0, size = 20) {
+export function useAnomalies(page = 0, size = 20, source?: EntrySource) {
   return useQuery({
-    queryKey: ['admin', 'validations', 'anomalies', { page, size }],
+    queryKey: ['admin', 'validations', 'anomalies', { page, size, source }],
     queryFn: () =>
       unwrapApi(
         apiClient.get<ApiResponse<PageResponse<PriceEntryResponse>>>(
           '/api/v1/admin/validations/anomalies',
-          { params: { page, size } },
+          { params: { page, size, ...(source ? { source } : {}) } },
         ),
       ),
     staleTime: STALE_TIME_PRICES,

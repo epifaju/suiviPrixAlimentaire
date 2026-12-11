@@ -10,12 +10,14 @@ import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { useToast } from '@/components/ui/Toast';
 import { useUiStore } from '@/store/uiStore';
+import { PhotoUploadField } from '@/components/forms/PhotoUploadField';
+import { localizedProductName } from '@/lib/productLabels';
 import { useOfflineSync } from '@/pwa/useOfflineSync';
 import type { ApiResponse } from '@/types/common';
 import type { PriceEntryRequest, PriceEntryResponse } from '@/types/price';
 
 export function CollectorEntryPageStep11() {
-  const { t } = useTranslation(['translation', 'step11']);
+  const { t, i18n } = useTranslation(['translation', 'step11']);
   const toast = useToast();
   const qc = useQueryClient();
   const city = useUiStore((s) => s.selectedCity);
@@ -103,7 +105,7 @@ export function CollectorEntryPageStep11() {
             value={String(form.productId || '')}
             options={(products?.content ?? []).map((p) => ({
               value: String(p.id),
-              label: p.name,
+              label: localizedProductName(p.name, p.namePt, i18n.language),
             }))}
             onChange={(v) => setForm({ ...form, productId: Number(v) })}
           />
@@ -131,6 +133,10 @@ export function CollectorEntryPageStep11() {
             label={t('auth.collector_comment')}
             value={form.comment ?? ''}
             onChange={(e) => setForm({ ...form, comment: e.target.value })}
+          />
+          <PhotoUploadField
+            value={form.photoUrl}
+            onChange={(photoUrl) => setForm({ ...form, photoUrl })}
           />
           <Button
             type="submit"

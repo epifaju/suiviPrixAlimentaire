@@ -8,6 +8,7 @@ package com.foodprice.dto.price;
 import com.foodprice.dto.auth.UserSummaryDto;
 import com.foodprice.dto.market.MarketResponse;
 import com.foodprice.dto.product.ProductResponse;
+import com.foodprice.entity.enums.EntrySource;
 import com.foodprice.entity.enums.EntryStatus;
 
 import java.math.BigDecimal;
@@ -24,6 +25,7 @@ public record PriceEntryResponse(
         String unit,
         LocalDate priceDate,
         EntryStatus status,
+        EntrySource source,
         BigDecimal confidenceScore,
         String comment,
         String photoUrl,

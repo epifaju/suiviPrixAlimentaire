@@ -75,6 +75,27 @@ cd backend && ./mvnw test
 cd frontend && npm test   # Vitest + couverture ≥ 70 % (lib, store, pwa, chartUtils, UI de base)
 ```
 
+### Tests E2E (Playwright)
+
+Prérequis : stack Docker démarrée (`docker compose up -d`).
+
+```bash
+cd frontend
+npm install
+npx playwright install chromium
+E2E_BASE_URL=http://localhost:15174 npm run test:e2e
+```
+
+## Feuille de route post-MVP
+
+| Priorité | Statut | Livrable |
+|----------|--------|----------|
+| **P1** — Règles admin | Fait | `/admin/regles` (CRUD sur `/api/v1/admin/rules`) |
+| **P2** — Pilote GNB | Fait | `docs/PILOT.md`, migration `V16__pilot_guinea_bissau_enrichment.sql` |
+| **P3** — E2E Playwright | Fait | `frontend/e2e/*.spec.ts` |
+| **Phase 2** | En place | [docs/PHASE2.md](docs/PHASE2.md) — contribution, ruptures, prévisions, observatoire + heatmap, API partenaire |
+| **Phase 3** | À planifier | SMS/USSD, Capacitor natif, partenariats institutionnels (PRD §11) |
+
 ## Critères MVP (étape 11)
 
 | # | Critère | Statut |
@@ -104,6 +125,7 @@ docker-compose.prod.yml   Production
 
 - [Référence API](docs/API.md)
 - [Guide de déploiement VPS](docs/DEPLOYMENT.md)
+- [Guide pilote Guinée-Bissau](docs/PILOT.md)
 
 ## Contribution
 

@@ -62,7 +62,15 @@
     "correct": "Corrigir",
     "reject_reason": "Motivo da rejeição",
     "correct_price": "Novo preço",
-    "correct_reason": "Motivo da correção"
+    "correct_reason": "Motivo da correção",
+    "filter_all": "Todas as fontes",
+    "source_collector": "Coletor",
+    "source_community": "Comunidade"
+  },
+  "upload": {
+    "photo_label": "Foto de prova (opcional)",
+    "choose": "Escolher foto",
+    "remove": "Remover"
   },
   "export": {
     "title": "Exportações",
@@ -73,6 +81,28 @@
     "format": "Formato",
     "download": "Transferir",
     "history": "Últimas 5 exportações"
+  },
+  "rules": {
+    "title": "Regras de validação",
+    "subtitle": "Intervalos de preço e limiares de desvio para deteção de anomalias.",
+    "new": "Nova regra",
+    "edit": "Editar regra",
+    "all_products": "Todos os produtos",
+    "description": "Descrição",
+    "min_price": "Preço mínimo (XOF)",
+    "max_price": "Preço máximo (XOF)",
+    "columns": {
+      "product": "Produto",
+      "type": "Tipo",
+      "threshold": "Limiar (%)",
+      "range": "Intervalo XOF",
+      "status": "Estado"
+    },
+    "types": {
+      "MEDIAN_DEVIATION": "Desvio da mediana (7 d)",
+      "GLOBAL_PRICE_RANGE": "Intervalo global",
+      "MIN_MAX": "Mín / máx"
+    }
   },
   "audit": {
     "title": "Registo de auditoria",

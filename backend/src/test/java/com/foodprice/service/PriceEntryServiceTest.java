@@ -308,6 +308,7 @@ class PriceEntryServiceTest {
                 entry.getUnit(),
                 entry.getPriceDate(),
                 entry.getStatus(),
+                entry.getSource(),
                 entry.getConfidenceScore(),
                 entry.getComment(),
                 null,

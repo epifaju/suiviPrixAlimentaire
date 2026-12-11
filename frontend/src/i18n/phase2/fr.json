@@ -1,0 +1,53 @@
+{
+  "nav": {
+    "contribute": "Contribuer",
+    "insights": "Observatoire"
+  },
+  "contribute": {
+    "title": "Contribuer un prix",
+    "subtitle": "Partagez un prix observé sur un marché. Votre relevé sera validé avant publication (5 max / jour).",
+    "submit": "Envoyer",
+    "success": "Merci ! Votre contribution est en attente de validation.",
+    "limit": "Limite quotidienne atteinte (5 contributions). Réessayez demain.",
+    "login_required": "Connectez-vous pour contribuer.",
+    "market": "Marché",
+    "unit": "Unité",
+    "date": "Date",
+    "price": "Prix observé"
+  },
+  "shortage": {
+    "report_title": "Signaler une rupture",
+    "report_btn": "Rupture de stock",
+    "product": "Produit",
+    "comment": "Commentaire (optionnel)",
+    "submit": "Signaler",
+    "success": "Signalement enregistré.",
+    "active_title": "Ruptures signalées"
+  },
+  "forecast": {
+    "title": "Prévision (14 jours)",
+    "current": "Prix récent",
+    "predicted": "Estimation",
+    "variation": "Variation estimée",
+    "disclaimer": "Estimation indicative basée sur l'historique validé — ne constitue pas un conseil financier.",
+    "unavailable": "Historique insuffisant pour une prévision."
+  },
+  "insights": {
+    "title": "Observatoire des prix",
+    "subtitle": "Vue agrégée pour partenaires et citoyens — Guinée-Bissau",
+    "entries_today": "Relevés aujourd'hui",
+    "approval_rate": "Taux d'approbation (7 j)",
+    "volatile": "Produits les plus volatils",
+    "shortages": "Ruptures actives",
+    "no_shortages": "Aucune rupture signalée récemment.",
+    "no_volatile": "Pas assez de données pour calculer la volatilité.",
+    "disclaimer": "Données indicatives ; les contributions communautaires nécessitent validation.",
+    "heatmap_title": "Carte des prix (7 jours)",
+    "heatmap_subtitle": "Comparaison par produit et marché — vert = moins cher, rouge = plus cher (ville sélectionnée).",
+    "heatmap_product": "Produit",
+    "heatmap_empty": "Aucun prix validé sur cette période pour la ville choisie.",
+    "heatmap_cheap": "Moins cher",
+    "heatmap_expensive": "Plus cher",
+    "avg": "Moy."
+  }
+}

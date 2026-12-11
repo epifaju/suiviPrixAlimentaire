@@ -62,7 +62,15 @@
     "correct": "Corriger",
     "reject_reason": "Motif du rejet",
     "correct_price": "Nouveau prix",
-    "correct_reason": "Motif de correction"
+    "correct_reason": "Motif de correction",
+    "filter_all": "Toutes les sources",
+    "source_collector": "Collecteur",
+    "source_community": "Communauté"
+  },
+  "upload": {
+    "photo_label": "Photo de preuve (optionnel)",
+    "choose": "Choisir une photo",
+    "remove": "Retirer"
   },
   "export": {
     "title": "Exports",
@@ -73,6 +81,28 @@
     "format": "Format",
     "download": "Télécharger",
     "history": "5 derniers exports"
+  },
+  "rules": {
+    "title": "Règles de validation",
+    "subtitle": "Plages de prix et seuils d'écart pour la détection d'anomalies.",
+    "new": "Nouvelle règle",
+    "edit": "Modifier la règle",
+    "all_products": "Tous les produits",
+    "description": "Description",
+    "min_price": "Prix minimum (XOF)",
+    "max_price": "Prix maximum (XOF)",
+    "columns": {
+      "product": "Produit",
+      "type": "Type",
+      "threshold": "Seuil (%)",
+      "range": "Plage XOF",
+      "status": "Statut"
+    },
+    "types": {
+      "MEDIAN_DEVIATION": "Écart médiane (7 j)",
+      "GLOBAL_PRICE_RANGE": "Plage globale",
+      "MIN_MAX": "Min / max"
+    }
   },
   "audit": {
     "title": "Journal d'audit",

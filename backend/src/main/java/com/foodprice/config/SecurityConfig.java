@@ -6,6 +6,7 @@
 package com.foodprice.config;
 
 import com.foodprice.security.JwtAuthenticationFilter;
+import com.foodprice.security.PartnerApiKeyFilter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -36,6 +37,7 @@ import java.util.List;
 public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
+    private final PartnerApiKeyFilter partnerApiKeyFilter;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -49,6 +51,7 @@ public class SecurityConfig {
                                 "/api/v1/auth/login",
                                 "/api/v1/auth/refresh"
                         ).permitAll()
+                        .requestMatchers("/api/v1/partner/**").permitAll()
                         .requestMatchers(HttpMethod.GET,
                                 "/api/v1/products",
                                 "/api/v1/products/**",
@@ -56,8 +59,11 @@ public class SecurityConfig {
                                 "/api/v1/cities/**",
                                 "/api/v1/markets",
                                 "/api/v1/markets/**",
-                                "/api/v1/prices/**"
+                                "/api/v1/prices/**",
+                                "/api/v1/insights/**",
+                                "/api/v1/stock-shortages"
                         ).permitAll()
+                        .requestMatchers(HttpMethod.GET, "/uploads/**").permitAll()
                         .requestMatchers(
                                 "/actuator/health",
                                 "/actuator/info",
@@ -83,7 +89,8 @@ public class SecurityConfig {
                             );
                         })
                 )
-                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(partnerApiKeyFilter, JwtAuthenticationFilter.class);
 
         return http.build();
     }

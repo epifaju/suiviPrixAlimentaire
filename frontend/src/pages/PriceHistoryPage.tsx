@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
+import { usePriceForecast } from '@/api/usePhase2';
 import { usePriceHistory } from '@/api/usePrices';
 import { PriceHistoryChart, TrendIndicator } from '@/components/charts';
 import { Layout } from '@/components/layout/Layout';
@@ -10,12 +11,13 @@ import { formatPrice } from '@/lib/format';
 import { localizedProductName } from '@/lib/productLabels';
 
 export function PriceHistoryPage() {
-  const { t, i18n } = useTranslation();
+  const { t, i18n } = useTranslation(['translation', 'phase2']);
   const { productId, marketId } = useParams();
   const [days, setDays] = useState(30);
   const pid = Number(productId);
   const mid = Number(marketId);
   const { data, isLoading, isError, refetch } = usePriceHistory(pid, mid, days);
+  const { data: forecast } = usePriceForecast(pid, mid, 14);
 
   return (
     <Layout>
@@ -52,6 +54,33 @@ export function PriceHistoryPage() {
         />
       </Card>
 
+      {forecast && (
+        <Card className="mb-6" header={t('phase2:forecast.title')}>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div>
+              <p className="text-sm text-slate-500">{t('phase2:forecast.current')}</p>
+              <p className="text-lg font-semibold">{formatPrice(forecast.currentAvgPrice)}</p>
+            </div>
+            <div>
+              <p className="text-sm text-slate-500">{t('phase2:forecast.predicted')}</p>
+              <p className="text-lg font-semibold text-primary">{formatPrice(forecast.forecastPrice)}</p>
+            </div>
+            <div>
+              <p className="text-sm text-slate-500">{t('phase2:forecast.variation')}</p>
+              <p className="text-lg font-semibold">
+                {forecast.variationPct > 0 ? '+' : ''}
+                {forecast.variationPct}%
+              </p>
+            </div>
+          </div>
+          <p className="mt-3 text-xs text-slate-500">{t('phase2:forecast.disclaimer')}</p>
+        </Card>
+      )}
+
+      {data && !forecast && days >= 30 && (
+        <p className="mb-4 text-sm text-slate-500">{t('phase2:forecast.unavailable')}</p>
+      )}
+
       {data && (
         <section className="grid grid-cols-1 gap-4 text-center sm:grid-cols-3">
           <Card header={t('prices.avg')}>{formatPrice(data.avgPrice)}</Card>
@@ -62,3 +91,4 @@ export function PriceHistoryPage() {
     </Layout>
   );
 }
+

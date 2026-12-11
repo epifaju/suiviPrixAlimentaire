@@ -63,6 +63,10 @@ export default defineConfig({
         target: 'http://localhost:8082',
         changeOrigin: true,
       },
+      '/uploads': {
+        target: 'http://localhost:8082',
+        changeOrigin: true,
+      },
       '/actuator': {
         target: 'http://localhost:8082',
         changeOrigin: true,

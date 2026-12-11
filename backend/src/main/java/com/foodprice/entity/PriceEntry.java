@@ -5,6 +5,7 @@
 // ============================================================
 package com.foodprice.entity;
 
+import com.foodprice.entity.enums.EntrySource;
 import com.foodprice.entity.enums.EntryStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -65,6 +66,11 @@ public class PriceEntry {
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(nullable = false, columnDefinition = "entry_status")
     private EntryStatus status = EntryStatus.PENDING;
+
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    @Column(nullable = false, columnDefinition = "entry_source")
+    private EntrySource source = EntrySource.COLLECTOR;
 
     @Column(name = "confidence_score", nullable = false, precision = 3, scale = 2)
     private BigDecimal confidenceScore = BigDecimal.ONE;

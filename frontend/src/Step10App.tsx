@@ -20,7 +20,9 @@ import { MarketsAdminPage } from '@/pages/admin/MarketsAdminPage';
 import { UsersAdminPage } from '@/pages/admin/UsersAdminPage';
 import { ExportPage } from '@/pages/admin/ExportPage';
 import { AuditPage } from '@/pages/admin/AuditPage';
-import { AdminPlaceholderPage } from '@/pages/admin/AdminPlaceholderPage';
+import { RulesAdminPage } from '@/pages/admin/RulesAdminPage';
+import { ContributePage } from '@/pages/ContributePage';
+import { InstitutionalInsightsPage } from '@/pages/InstitutionalInsightsPage';
 
 export default function Step10App() {
   return (
@@ -32,6 +34,8 @@ export default function Step10App() {
         <Route path="/historique/:productId/:marketId" element={<PriceHistoryPage />} />
         <Route path="/marche/:marketId" element={<MarketDetailPage />} />
         <Route path="/panier" element={<BasketPage />} />
+        <Route path="/observatoire" element={<InstitutionalInsightsPage />} />
+        <Route path="/contribuer" element={<ContributePage />} />
         <Route path="/connexion" element={<LoginPage />} />
         <Route path="/403" element={<ForbiddenPage />} />
 
@@ -66,10 +70,7 @@ export default function Step10App() {
             <Route path="/admin/produits" element={<ProductsAdminPage />} />
             <Route path="/admin/marches" element={<MarketsAdminPage />} />
             <Route path="/admin/utilisateurs" element={<UsersAdminPage />} />
-            <Route
-              path="/admin/regles"
-              element={<AdminPlaceholderPage titleKey="nav.admin_rules" />}
-            />
+            <Route path="/admin/regles" element={<RulesAdminPage />} />
             <Route path="/admin/audit" element={<AuditPage />} />
           </Route>
         </Route>

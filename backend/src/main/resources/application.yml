@@ -37,6 +37,11 @@ spring:
   cache:
     type: caffeine
 
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 5MB
+
 server:
   port: 8080
   servlet:
@@ -47,6 +52,12 @@ app:
     secret: ${JWT_SECRET:dev-secret-change-in-prod-min-32-chars-long}
     access-expiration: ${JWT_EXPIRATION:86400000}
     refresh-expiration: ${JWT_REFRESH_EXPIRATION:604800000}
+  partner:
+    api-keys:
+      - ${PARTNER_API_KEY:fpt-pilot-partner-2026}
+  upload:
+    dir: ${UPLOAD_DIR:uploads}
+    max-bytes: 5242880
 
 management:
   endpoints:

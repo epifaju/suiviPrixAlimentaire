@@ -7,6 +7,7 @@ package com.foodprice.repository;
 
 import com.foodprice.entity.PriceEntry;
 import com.foodprice.repository.consultation.ActivityCountProjection;
+import com.foodprice.repository.consultation.PriceHeatmapProjection;
 import com.foodprice.repository.consultation.ProductVolatilityProjection;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -133,5 +134,27 @@ public interface StatisticsRepository extends JpaRepository<PriceEntry, Long> {
             @Param("fromDate") LocalDate fromDate,
             @Param("toDate") LocalDate toDate,
             Pageable pageable
+    );
+
+    @Query(value = """
+            SELECT p.id AS productId,
+                   p.name AS productName,
+                   p.name_pt AS namePt,
+                   m.id AS marketId,
+                   m.name AS marketName,
+                   ROUND(AVG(pe.price), 2) AS avgPrice
+            FROM price_entries pe
+            INNER JOIN products p ON p.id = pe.product_id
+            INNER JOIN markets m ON m.id = pe.market_id
+            WHERE pe.status = 'APPROVED'
+              AND pe.price_date BETWEEN :fromDate AND :toDate
+              AND (:cityId IS NULL OR m.city_id = :cityId)
+            GROUP BY p.id, p.name, p.name_pt, m.id, m.name
+            ORDER BY p.name, m.name
+            """, nativeQuery = true)
+    java.util.List<PriceHeatmapProjection> findPriceHeatmap(
+            @Param("cityId") Long cityId,
+            @Param("fromDate") LocalDate fromDate,
+            @Param("toDate") LocalDate toDate
     );
 }

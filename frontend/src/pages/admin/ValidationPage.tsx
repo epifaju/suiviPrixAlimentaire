@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { EntrySource } from '@/types/price';
 import { useAnomalies, usePendingValidations } from '@/api/useAdmin';
 import {
   useApproveEntry,
@@ -7,6 +8,8 @@ import {
   useRejectEntry,
 } from '@/api/useAdminValidations';
 import { ConfidenceBadge } from '@/components/admin/ConfidenceBadge';
+import { EntrySourceBadge } from '@/components/admin/EntrySourceBadge';
+import { localizedProductName } from '@/lib/productLabels';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Modal } from '@/components/ui/Modal';
@@ -17,8 +20,9 @@ import { formatPrice } from '@/lib/format';
 import type { PriceEntryResponse } from '@/types/price';
 
 export function ValidationPage() {
-  const { t } = useTranslation('step10');
+  const { t, i18n } = useTranslation('step10');
   const [tab, setTab] = useState<'pending' | 'anomalies'>('pending');
+  const [sourceFilter, setSourceFilter] = useState<EntrySource | undefined>();
   const [page, setPage] = useState(0);
   const [rejectId, setRejectId] = useState<number | null>(null);
   const [correctId, setCorrectId] = useState<number | null>(null);
@@ -26,8 +30,8 @@ export function ValidationPage() {
   const [correctNote, setCorrectNote] = useState('');
   const [correctPrice, setCorrectPrice] = useState('');
 
-  const pending = usePendingValidations(page, 10);
-  const anomalies = useAnomalies(page, 10);
+  const pending = usePendingValidations(page, 10, sourceFilter);
+  const anomalies = useAnomalies(page, 10, sourceFilter);
   const active = tab === 'pending' ? pending : anomalies;
 
   const approve = useApproveEntry();
@@ -51,6 +55,30 @@ export function ValidationPage() {
         </Button>
       </div>
 
+      <div className="mb-4 flex flex-wrap gap-2">
+        <Button
+          size="sm"
+          variant={sourceFilter === undefined ? 'primary' : 'secondary'}
+          onClick={() => { setSourceFilter(undefined); setPage(0); }}
+        >
+          {t('validation.filter_all')}
+        </Button>
+        <Button
+          size="sm"
+          variant={sourceFilter === 'COLLECTOR' ? 'primary' : 'secondary'}
+          onClick={() => { setSourceFilter('COLLECTOR'); setPage(0); }}
+        >
+          {t('validation.source_collector')}
+        </Button>
+        <Button
+          size="sm"
+          variant={sourceFilter === 'COMMUNITY' ? 'primary' : 'secondary'}
+          onClick={() => { setSourceFilter('COMMUNITY'); setPage(0); }}
+        >
+          {t('validation.source_community')}
+        </Button>
+      </div>
+
       {!data?.content.length ? (
         <EmptyState title={t('validation.tab_pending')} description={t('table.empty_description')} />
       ) : (
@@ -60,6 +88,7 @@ export function ValidationPage() {
               <li key={entry.id}>
                 <ValidationCard
                   entry={entry}
+                  language={i18n.language}
                   onApprove={() => approve.mutate(entry.id)}
                   onReject={() => setRejectId(entry.id)}
                   onCorrect={() => setCorrectId(entry.id)}
@@ -150,26 +179,48 @@ export function ValidationPage() {
 
 function ValidationCard({
   entry,
+  language,
   onApprove,
   onReject,
   onCorrect,
   t,
 }: {
   entry: PriceEntryResponse;
+  language: string;
   onApprove: () => void;
   onReject: () => void;
   onCorrect: () => void;
   t: (key: string) => string;
 }) {
+  const productLabel = localizedProductName(
+    entry.product.name,
+    entry.product.namePt,
+    language,
+  );
   return (
-    <Card header={`${entry.product.name} · ${entry.market.name}`} footer={entry.priceDate}>
+    <Card header={`${productLabel} · ${entry.market.name}`} footer={entry.priceDate}>
       <p className="text-xl font-bold">
         {formatPrice(entry.price)} / {entry.unit}
       </p>
       <p className="text-sm text-slate-600">{entry.collector.fullName}</p>
-      <div className="mt-2 flex items-center gap-2">
+      <div className="mt-2 flex flex-wrap items-center gap-2">
         <ConfidenceBadge score={Number(entry.confidenceScore)} />
+        {entry.source && <EntrySourceBadge source={entry.source} />}
       </div>
+      {entry.photoUrl && (
+        <a
+          href={entry.photoUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-3 inline-block"
+        >
+          <img
+            src={entry.photoUrl}
+            alt=""
+            className="max-h-32 rounded border object-cover"
+          />
+        </a>
+      )}
       <div className="mt-4 flex flex-wrap gap-2">
         <Button size="sm" onClick={onApprove}>
           {t('validation.approve')}

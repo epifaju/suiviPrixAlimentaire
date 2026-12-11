@@ -23,10 +23,13 @@ export function Navbar() {
   const basketCount = useBasketStore((s) => s.items.length);
   const logout = useLogout();
 
+  const { t: tPhase2 } = useTranslation('phase2');
   const links = [
     { to: '/', label: t('nav.home') },
     { to: '/produits', label: t('nav.products') },
     { to: '/panier', label: t('nav.basket') },
+    { to: '/observatoire', label: tPhase2('nav.insights') },
+    { to: '/contribuer', label: tPhase2('nav.contribute') },
   ];
 
   return (

@@ -11,8 +11,10 @@ import com.foodprice.dto.price.BasketComparisonResponse;
 import com.foodprice.dto.price.MarketPriceDto;
 import com.foodprice.dto.price.MarketPriceSheetResponse;
 import com.foodprice.dto.price.PriceComparisonResponse;
+import com.foodprice.dto.phase2.PriceForecastResponse;
 import com.foodprice.dto.price.PriceHistoryResponse;
 import com.foodprice.service.PriceConsultationService;
+import com.foodprice.service.PriceForecastService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -35,6 +37,7 @@ import java.util.List;
 public class PriceController {
 
     private final PriceConsultationService priceConsultationService;
+    private final PriceForecastService priceForecastService;
 
     @GetMapping("/today")
     @Operation(summary = "Prix du jour par marché", description = "Agrégats APPROVED pour un produit et une ville")
@@ -69,6 +72,18 @@ public class PriceController {
     ) {
         return ResponseEntity.ok(ApiResponse.ok(
                 priceConsultationService.getPriceHistory(productId, marketId, days)
+        ));
+    }
+
+    @GetMapping("/forecast")
+    @Operation(summary = "Prévision de prix", description = "Régression linéaire sur l'historique approuvé (Phase 2)")
+    public ResponseEntity<ApiResponse<PriceForecastResponse>> getForecast(
+            @RequestParam Long productId,
+            @RequestParam Long marketId,
+            @RequestParam(required = false) Integer horizonDays
+    ) {
+        return ResponseEntity.ok(ApiResponse.ok(
+                priceForecastService.forecast(productId, marketId, horizonDays)
         ));
     }
 

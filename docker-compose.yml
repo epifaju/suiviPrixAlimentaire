@@ -32,6 +32,9 @@ services:
       DB_PASS: ${DB_PASS:-foodprice_dev}
       JWT_SECRET: ${JWT_SECRET:-dev-secret-change-in-prod-min-32-chars-long}
       JWT_EXPIRATION: ${JWT_EXPIRATION:-86400000}
+      UPLOAD_DIR: /app/uploads
+    volumes:
+      - upload_data:/app/uploads
     ports:
       - "8082:8080"
     depends_on:
@@ -78,6 +81,8 @@ services:
 volumes:
   postgres_data:
     name: fpt_postgres_data
+  upload_data:
+    name: fpt_upload_data
 
 networks:
   fpt-network:

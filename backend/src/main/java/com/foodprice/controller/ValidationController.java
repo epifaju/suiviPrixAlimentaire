@@ -9,6 +9,7 @@ import com.foodprice.common.ApiResponse;
 import com.foodprice.common.PageResponse;
 import com.foodprice.dto.price.PriceEntryResponse;
 import com.foodprice.dto.price.ValidationRequest;
+import com.foodprice.entity.enums.EntrySource;
 import com.foodprice.service.PriceEntryService;
 import com.foodprice.util.SecurityUtils;
 import io.swagger.v3.oas.annotations.Operation;
@@ -42,10 +43,11 @@ public class ValidationController {
     @Operation(summary = "Relevés en attente de validation")
     public ResponseEntity<ApiResponse<PageResponse<PriceEntryResponse>>> getPending(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) String source
     ) {
         Pageable pageable = buildPageable(page, size);
-        var result = priceEntryService.getPendingValidations(pageable);
+        var result = priceEntryService.getPendingValidations(pageable, parseSource(source));
         return ResponseEntity.ok(ApiResponse.ok(PageResponse.from(result)));
     }
 
@@ -53,10 +55,11 @@ public class ValidationController {
     @Operation(summary = "Relevés suspects (score de confiance faible)")
     public ResponseEntity<ApiResponse<PageResponse<PriceEntryResponse>>> getAnomalies(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) String source
     ) {
         Pageable pageable = buildPageable(page, size);
-        var result = priceEntryService.getAnomalies(pageable);
+        var result = priceEntryService.getAnomalies(pageable, parseSource(source));
         return ResponseEntity.ok(ApiResponse.ok(PageResponse.from(result)));
     }
 
@@ -126,6 +129,13 @@ public class ValidationController {
                 cappedSize,
                 Sort.by(Sort.Direction.ASC, "confidenceScore").and(Sort.by(Sort.Direction.ASC, "createdAt"))
         );
+    }
+
+    private EntrySource parseSource(String source) {
+        if (source == null || source.isBlank()) {
+            return null;
+        }
+        return EntrySource.valueOf(source.trim().toUpperCase());
     }
 
     private String resolveClientIp(HttpServletRequest request) {

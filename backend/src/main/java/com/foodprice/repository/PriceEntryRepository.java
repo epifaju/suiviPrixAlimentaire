@@ -6,6 +6,7 @@
 package com.foodprice.repository;
 
 import com.foodprice.entity.PriceEntry;
+import com.foodprice.entity.enums.EntrySource;
 import com.foodprice.entity.enums.EntryStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -39,6 +40,17 @@ public interface PriceEntryRepository extends JpaRepository<PriceEntry, Long> {
 
     @EntityGraph(attributePaths = {"product", "market", "market.city", "collector"})
     Page<PriceEntry> findByStatus(EntryStatus status, Pageable pageable);
+
+    @EntityGraph(attributePaths = {"product", "market", "market.city", "collector"})
+    Page<PriceEntry> findByStatusAndSource(EntryStatus status, EntrySource source, Pageable pageable);
+
+    @EntityGraph(attributePaths = {"product", "market", "market.city", "collector"})
+    Page<PriceEntry> findByStatusAndSourceAndConfidenceScoreLessThan(
+            EntryStatus status,
+            EntrySource source,
+            BigDecimal threshold,
+            Pageable pageable
+    );
 
     @EntityGraph(attributePaths = {"product", "market", "market.city", "collector"})
     @Query("""
@@ -78,5 +90,17 @@ public interface PriceEntryRepository extends JpaRepository<PriceEntry, Long> {
             @Param("marketId") Long marketId,
             @Param("fromDate") LocalDate fromDate,
             @Param("toDate") LocalDate toDate
+    );
+
+    @Query("""
+            SELECT COUNT(pe) FROM PriceEntry pe
+            WHERE pe.collector.id = :userId
+              AND pe.source = :source
+              AND pe.createdAt >= :since
+            """)
+    long countByCollectorAndSourceSince(
+            @Param("userId") Long userId,
+            @Param("source") EntrySource source,
+            @Param("since") Instant since
     );
 }

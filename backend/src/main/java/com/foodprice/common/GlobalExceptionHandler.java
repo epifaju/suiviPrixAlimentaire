@@ -6,6 +6,7 @@
 package com.foodprice.common;
 
 import com.foodprice.exception.AuthException;
+import com.foodprice.exception.CommunityLimitException;
 import com.foodprice.exception.ResourceNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -44,6 +45,13 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(HttpStatus.NOT_FOUND)
                 .body(ApiResponse.error(ex.getMessage(), ex.getCode()));
+    }
+
+    @ExceptionHandler(CommunityLimitException.class)
+    public ResponseEntity<ApiResponse<Void>> handleCommunityLimit(CommunityLimitException ex) {
+        return ResponseEntity
+                .status(HttpStatus.TOO_MANY_REQUESTS)
+                .body(ApiResponse.error(ex.getMessage(), "COMMUNITY_LIMIT"));
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
