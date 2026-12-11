@@ -1,6 +1,6 @@
 // ============================================================
 // Fichier : backend/src/main/java/com/foodprice/dto/product/ProductResponse.java
-// Étape   : 4 – Produits, Marchés & Villes
+// Étape   : 4 – Produits, Marchés & Villes (+ imageUrl V18, exception NON_REGRESSION)
 // Rôle    : DTO réponse produit
 // ============================================================
 package com.foodprice.dto.product;
@@ -18,6 +18,7 @@ public record ProductResponse(
         List<VariantDto> variants,
         String description,
         String descriptionPt,
+        String imageUrl,
         boolean isActive,
         Instant createdAt
 ) {

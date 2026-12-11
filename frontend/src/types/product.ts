@@ -20,6 +20,8 @@ export interface ProductResponse {
   variants: VariantDto[];
   description?: string | null;
   descriptionPt?: string | null;
+  /** URL relative, ex. `/uploads/products/...`, ou null si aucune image. */
+  imageUrl?: string | null;
   isActive: boolean;
   createdAt: string;
 }
@@ -32,6 +34,8 @@ export interface ProductRequest {
   defaultUnit: string;
   description?: string;
   descriptionPt?: string;
+  /** URL relative `/uploads/products/...`, ou null pour retirer l'image. */
+  imageUrl?: string | null;
   variants?: VariantDto[];
   isActive?: boolean;
 }

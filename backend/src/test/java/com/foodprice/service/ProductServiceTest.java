@@ -11,6 +11,7 @@ import com.foodprice.dto.product.ProductResponse;
 import com.foodprice.repository.CategoryProjection;
 import com.foodprice.dto.product.VariantDto;
 import com.foodprice.entity.Product;
+import com.foodprice.exception.BusinessException;
 import com.foodprice.exception.ResourceNotFoundException;
 import com.foodprice.mapper.ProductMapper;
 import com.foodprice.repository.ProductRepository;
@@ -100,6 +101,7 @@ class ProductServiceTest {
                 "kg",
                 "Haricots secs",
                 "Feijão vermelho seco",
+                null,
                 List.of(new VariantDto("Sac 1kg", "kg", BigDecimal.ONE)),
                 true
         );
@@ -125,6 +127,7 @@ class ProductServiceTest {
                 "Céréales",
                 "Cereais",
                 "kg",
+                null,
                 null,
                 null,
                 List.of(),
@@ -154,6 +157,27 @@ class ProductServiceTest {
 
         assertThat(existing.getActive()).isFalse();
         verify(auditLogService).log(eq(null), eq("DEACTIVATE"), eq("products"), eq(3L), eq(null), eq("127.0.0.1"));
+    }
+
+    @Test
+    void should_reject_invalid_product_image_url_on_create() {
+        ProductRequest request = new ProductRequest(
+                "Haricots",
+                null,
+                "Légumineuses",
+                null,
+                "kg",
+                null,
+                null,
+                "https://cdn.example.com/img.jpg",
+                List.of(),
+                true
+        );
+
+        assertThatThrownBy(() -> productService.createProduct(request, "127.0.0.1"))
+                .isInstanceOf(BusinessException.class)
+                .hasFieldOrPropertyWithValue("code", "PRODUCT_IMAGE_URL_INVALID");
+        verify(productRepository, never()).save(any());
     }
 
     @Test
@@ -195,6 +219,7 @@ class ProductServiceTest {
                 "Cereais",
                 "kg",
                 List.of(),
+                null,
                 null,
                 null,
                 active,

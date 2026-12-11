@@ -67,27 +67,37 @@ export function HomePage() {
           <Spinner />
         ) : (
           <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {featured.map((product) => (
-              <li key={product.id}>
-                <Card
-                  onClick={() => navigate(`/prix/${product.id}`)}
-                  header={localizedProductName(product.name, product.namePt, i18n.language)}
-                  footer={
-                    <span className="text-sm text-slate-500">
-                      {localizedCategory(product.category, product.categoryPt, i18n.language, t)}
-                    </span>
-                  }
-                >
-                  <p className="text-sm">
-                    {localizedDescription(product.description, product.descriptionPt, i18n.language) ||
-                      localizedUnit(product.defaultUnit, i18n.language)}
-                  </p>
-                  <Link to={`/prix/${product.id}`} className="mt-2 inline-block text-secondary underline">
-                    {t('home.view_prices')}
-                  </Link>
-                </Card>
-              </li>
-            ))}
+            {featured.map((product) => {
+              const productName = localizedProductName(product.name, product.namePt, i18n.language);
+              return (
+                <li key={product.id}>
+                  <Card
+                    onClick={() => navigate(`/prix/${product.id}`)}
+                    header={productName}
+                    footer={
+                      <span className="text-sm text-slate-500">
+                        {localizedCategory(product.category, product.categoryPt, i18n.language, t)}
+                      </span>
+                    }
+                  >
+                    {product.imageUrl && (
+                      <img
+                        src={product.imageUrl}
+                        alt={t('home.product_image_alt', { name: productName })}
+                        className="mb-3 h-28 w-full rounded object-cover"
+                      />
+                    )}
+                    <p className="text-sm">
+                      {localizedDescription(product.description, product.descriptionPt, i18n.language) ||
+                        localizedUnit(product.defaultUnit, i18n.language)}
+                    </p>
+                    <Link to={`/prix/${product.id}`} className="mt-2 inline-block text-secondary underline">
+                      {t('home.view_prices')}
+                    </Link>
+                  </Card>
+                </li>
+              );
+            })}
           </ul>
         )}
       </section>

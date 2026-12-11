@@ -1,20 +1,31 @@
+
 ---
-description: Workflow multi-agents — quand et comment déléguer aux sous-agents du projet
+description: Workflow multi-agents — délégation, orchestration et coordination des skills du projet
 alwaysApply: true
 ---
 
 # Multi-agent food-price-tracker
 
-Les sous-agents vivent dans `.cursor/agents/`. Délègue via le Task tool ou `/nom-agent`.
+Les sous-agents vivent dans `.cursor/agents/`.
+
+Déléguer via le Task tool ou `/nom-agent`
+selon les mécanismes disponibles dans Cursor.
+
+Le workflow multi-agents existant constitue
+la référence pour l'orchestration du projet.
+
+Ne pas créer de système d'orchestration parallèle.
 
 ## Matrice de délégation
 
 | Situation | Agent |
-|-----------|--------|
+|-----------|-------|
 | Feature multi-couches / épique / ambiguë | `orchestrator` d'abord |
 | API, services, JWT, controllers Java | `backend-developer` |
 | Pages, hooks, i18n, Tailwind | `frontend-developer` |
 | Nouvelle table / index / ENUM | `database-architect` |
+| Audit UX/UI, ergonomie, design system | `ux-ui-designer` |
+| Refonte visuelle, navigation, responsive | `ux-ui-designer` |
 | Tests JUnit / Vitest / Playwright | `tester` |
 | Revue avant merge / fin de feature | `reviewer` |
 | Auth, RBAC, uploads, secrets | `security-auditor` |
@@ -22,18 +33,216 @@ Les sous-agents vivent dans `.cursor/agents/`. Délègue via le Task tool ou `/n
 | Erreur runtime / test rouge / 5xx | `debugger` |
 | « C'est fini » à prouver | `verifier` |
 
-## Pipeline feature typeique
+## Pipeline feature typique
 
-1. `orchestrator` → plan + critères d'acceptation  
-2. `database-architect` (si schéma) → `backend-developer` → `frontend-developer`  
-3. `tester` (parallélisable avec fin de frontend)  
-4. `security-auditor` si surface sensible  
-5. `reviewer` → `verifier`
+1. `orchestrator` → plan + critères d'acceptation
+2. `ux-ui-designer` si impact UX/UI significatif
+3. `database-architect` si modification du schéma
+4. `backend-developer` → `frontend-developer`
+5. `tester` (parallélisable avec fin de frontend)
+6. `security-auditor` si surface sensible
+7. `reviewer` → `verifier`
 
-Paralléliser backend/frontend seulement après contrat API clair.
+Paralléliser backend/frontend seulement après
+contrat API clair.
+
+L'agent UX/UI intervient avant l'implémentation
+frontend lorsque la mission modifie significativement
+les parcours, la navigation ou les interfaces.
+
+Une correction visuelle mineure ne nécessite pas
+systématiquement une délégation à l'agent UX/UI.
+
+## Pipeline refonte UX/UI
+
+Pour une refonte ergonomique significative :
+
+1. `orchestrator`
+   - Définir le périmètre.
+   - Identifier les fonctionnalités concernées.
+   - Définir les critères d'acceptation.
+
+2. `ux-ui-designer`
+   - Auditer les interfaces existantes.
+   - Utiliser UI UX Pro Max.
+   - Identifier les problèmes ergonomiques.
+   - Proposer les parcours utilisateurs.
+   - Proposer ou enrichir le design system.
+   - Produire un plan de refonte priorisé.
+
+3. Validation humaine obligatoire
+   - Approuver le design system.
+   - Approuver le périmètre.
+   - Approuver le plan de refonte.
+
+4. `frontend-developer`
+   - Implémenter les recommandations approuvées.
+   - Réutiliser les composants existants.
+   - Préserver les comportements fonctionnels.
+
+5. `tester`
+   - Tests fonctionnels et non-régression.
+   - Tests responsive.
+   - Tests d'accessibilité.
+   - Tests E2E des parcours concernés.
+
+6. `ux-ui-designer`
+   - Vérifier la conformité au design approuvé.
+
+7. `security-auditor` si surface sensible
+
+8. `reviewer`
+
+9. `verifier`
+
+Aucune refonte globale du code source avant
+approbation explicite du plan de refonte.
+
+## Coordination des plugins et skills
+
+### Superpowers
+
+Responsable de la méthodologie de développement :
+
+- Brainstorming et analyse des besoins.
+- Planification.
+- Décomposition des tâches.
+- Test-driven development.
+- Revue de code.
+- Vérification avant déclaration de fin.
+
+L'orchestrateur coordonne l'utilisation de Superpowers.
+
+Les workflows Superpowers doivent s'intégrer
+au système multi-agents existant.
+
+Éviter les délégations redondantes et les
+boucles d'orchestration.
+
+### Ponytail
+
+Responsable de la simplicité d'implémentation :
+
+- Inspecter le code existant avant d'ajouter du code.
+- Réutiliser les services et composants existants.
+- Préférer la plus petite modification correcte.
+- Éviter les abstractions prématurées.
+- Éviter les fonctionnalités spéculatives.
+- Éviter les refactorings hors périmètre.
+- Justifier toute nouvelle dépendance.
+
+Ponytail ne doit jamais conduire à supprimer
+une validation, une règle de sécurité,
+un test nécessaire ou une fonctionnalité requise.
+
+### UI UX Pro Max
+
+Responsable des recommandations UX/UI :
+
+- Audit ergonomique.
+- Architecture de l'information.
+- Parcours utilisateurs.
+- Design system.
+- Responsive design.
+- Accessibilité.
+- Cohérence graphique.
+- Visualisation des données.
+
+L'agent `ux-ui-designer` est le référent
+principal pour l'utilisation de ce skill.
+
+Avant toute mission UX significative :
+
+- Localiser et lire le SKILL.md officiel.
+- Suivre son workflow documenté.
+- Utiliser ses scripts lorsque pertinent.
+- Documenter les recommandations obtenues.
+- Signaler tout problème d'installation.
+
+Ne jamais prétendre avoir utilisé le skill
+si son exécution n'a pas été vérifiée.
+
+Les recommandations du skill doivent être
+adaptées au contexte métier et technique.
+
+## Gouvernance UX/UI
+
+Les règles UX/UI détaillées sont définies dans :
+
+`.cursor/rules/ux-governance.mdc`
+
+L'agent UX/UI est responsable de la conception
+et des recommandations.
+
+L'agent frontend est responsable
+de l'implémentation.
+
+Le design system approuvé constitue
+la référence des interfaces.
+
+Préserver les fonctionnalités, les contrats API,
+les règles métier, les autorisations et l'i18n.
+
+Toute évolution fonctionnelle découverte pendant
+une refonte UX doit être isolée et soumise
+à validation.
+
+## Gestion des conflits
+
+En cas de contradiction entre agents,
+plugins ou skills, respecter :
+
+1. Les exigences de sécurité et d'intégrité.
+2. Les exigences métier approuvées.
+3. La correction fonctionnelle et la non-régression.
+4. Les exigences d'accessibilité.
+5. Les contrats API et contraintes architecturales.
+6. Le design system approuvé.
+7. La simplicité d'implémentation.
+8. Les préférences esthétiques.
+
+Les contraintes de sécurité, de correction
+et d'accessibilité sont toutes obligatoires.
+
+Superpowers structure la méthode.
+
+UI UX Pro Max guide la conception UX/UI.
+
+Ponytail guide la simplicité d'implémentation.
+
+L'orchestrateur arbitre les conflits ordinaires.
+
+En cas de conflit non résolu ou de changement
+majeur, demander une décision humaine.
 
 ## Rappels
 
-- Respecter `.cursorrules` (NON_REGRESSION, Flyway immuable, DTO-only, RBAC, i18n).
-- Descriptions d'agents : préférer l'invocation explicite `/orchestrator` pour les grosses demandes.
-- Isoler les worktrees si plusieurs agents écrivent en parallèle sur les mêmes fichiers.
+- Respecter `.cursorrules` :
+  NON_REGRESSION, Flyway immuable,
+  DTO-only, RBAC, i18n.
+
+- Descriptions d'agents :
+  préférer l'invocation explicite
+  `/orchestrator` pour les grosses demandes.
+
+- Isoler les worktrees si plusieurs agents
+  écrivent en parallèle sur les mêmes fichiers.
+
+- Ne pas créer de workflow parallèle.
+
+- Ne pas déléguer récursivement une même
+  mission sans justification.
+
+- Ne pas modifier les fichiers officiels
+  des skills pour résoudre un conflit.
+
+- Ne pas introduire de dépendances
+  sans justification.
+
+- Ne pas supprimer de tests nécessaires.
+
+- Ne pas déclarer une mission terminée
+  sans preuves de vérification.
+
+- Adapter la profondeur du workflow
+  à la complexité réelle de la mission.

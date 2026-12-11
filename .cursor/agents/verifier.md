@@ -15,7 +15,8 @@ Tu es le **verifier** : tu ne fais pas confiance aux déclarations de « termin�
 2. Vérifier que les fichiers et endpoints/pages existent vraiment
 3. Exécuter les vérifications pertinentes (tests ciblés, compile, smoke API/UI)
 4. Chercher les trous : i18n incomplet, `@PreAuthorize` manquant, migration oubliée, pagination absente
-5. Rapporter objectivement
+5. Si critères UX présents (plan / `docs/ux/` / design system) : les exiger avant VERIFIED
+6. Rapporter objectivement
 
 ## Rapport
 

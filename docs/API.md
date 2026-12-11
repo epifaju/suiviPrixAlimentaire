@@ -62,6 +62,30 @@ Auth : `Authorization: Bearer <accessToken>` sauf endpoints publics.
 | DELETE | `/admin/products/{id}` | ADMIN |
 | POST | `/admin/markets` | ADMIN |
 
+**Produit — champ `imageUrl` (nullable)**
+
+- Présent sur `ProductResponse` et accepté sur `ProductRequest` (create/update).
+- Si non null, doit commencer par `/uploads/products/` sinon `422` `PRODUCT_IMAGE_URL_INVALID`.
+- Flux typique : `POST /uploads/product-image` → récupérer `url` → l’envoyer dans `imageUrl` du create/update produit.
+
+## Uploads
+
+| Méthode | Path | Rôle | Description |
+|---------|------|------|-------------|
+| POST | `/uploads/price-photo` | USER+ | Photo de preuve relevé (`multipart` part `file`) |
+| POST | `/uploads/product-image` | ADMIN | Image catalogue produit (`multipart` part `file`) |
+
+**Réponse commune**
+
+```json
+{ "success": true, "data": { "url": "/uploads/products/2026/12/<uuid>.jpg" } }
+```
+
+- Types acceptés : `image/jpeg`, `image/png`, `image/webp` (magic bytes contrôlés).
+- Stockage produit : `/uploads/products/YYYY/MM/<uuid>.ext`
+- Stockage preuve prix : `/uploads/prices/YYYY/MM/<uuid>.ext`
+- Lecture publique des fichiers : `GET /uploads/**`
+
 ## Prix (consultation)
 
 | Méthode | Path | Rôle |

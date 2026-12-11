@@ -18,10 +18,20 @@
       "name": "Nom",
       "category": "Catégorie",
       "unit": "Unité",
-      "status": "Statut"
+      "status": "Statut",
+      "image": "Image"
     },
     "active": "Actif",
-    "inactive": "Inactif"
+    "inactive": "Inactif",
+    "description_fr_placeholder": "Description (FR)",
+    "description_pt_placeholder": "Description (PT)",
+    "category_fr_placeholder": "Catégorie (FR)",
+    "category_pt_placeholder": "Catégorie (PT)",
+    "image_label": "Image du produit (optionnel)",
+    "image_choose": "Choisir une image",
+    "image_remove": "Retirer l'image",
+    "image_alt": "Aperçu de l'image produit",
+    "image_error": "Échec du téléversement de l'image"
   },
   "markets": {
     "title": "Gestion des marchés",

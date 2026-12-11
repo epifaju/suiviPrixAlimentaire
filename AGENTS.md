@@ -9,6 +9,7 @@ Configuration Cursor : sous-agents dans [`.cursor/agents/`](.cursor/agents/), r�
 | **orchestrator** | Planifie, découpe, délègue, synthétise | `/orchestrator` |
 | **backend-developer** | Java 21 / Spring Boot / API | `/backend-developer` |
 | **frontend-developer** | React / TS / i18n / PWA | `/frontend-developer` |
+| **ux-ui-designer** | Audit UX/UI, design system, parcours | `/ux-ui-designer` |
 | **database-architect** | PostgreSQL / Flyway (migrations immuables) | `/database-architect` |
 | **tester** | JUnit, Vitest, Playwright | `/tester` |
 | **reviewer** | Revue conformité & qualité (lecture seule) | `/reviewer` |
@@ -36,10 +37,19 @@ L'agent principal peut aussi déléguer automatiquement selon les `description` 
 ## Pipeline recommandé
 
 ```
-demande → orchestrator → [database-architect?] → backend-developer
-                      ↘ frontend-developer → tester
+demande → orchestrator → [ux-ui-designer?] → [database-architect?]
+                      → backend-developer ↘ frontend-developer → tester
                       → security-auditor? → reviewer → verifier
 ```
+
+Refonte UX significative : voir pipeline dans `.cursor/rules/multi-agent-workflow.mdc`
+(audit → validation humaine → frontend → tests a11y/responsive → review).
+
+## Plugins / skills (coordination)
+
+- **Superpowers** : méthode (plan, TDD, verify) — ne remplace pas l'orchestrateur.
+- **Ponytail** : plus petite modification correcte — sans supprimer sécurité / tests / i18n.
+- **UI UX Pro Max** : via `ux-ui-designer` (référent) ; frontend après design approuvé.
 
 ## Non négociables (rappel)
 

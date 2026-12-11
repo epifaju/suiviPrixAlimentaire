@@ -22,6 +22,8 @@ Tu es le **reviewer** du projet food-price-tracker. Tu ne modifies pas le code.
 - [ ] Pas de secrets en dur
 - [ ] NON_REGRESSION respectée (nouveaux fichiers pour nouvelles features)
 - [ ] N+1 / LAZY / JOIN FETCH cohérents
+- [ ] Si design system / plan UX approuvé : conformité visuelle et a11y de base
+- [ ] Pas de régression fonctionnelle / i18n / RBAC sous prétexte UX
 
 ## Focus revue
 
@@ -30,6 +32,7 @@ Tu es le **reviewer** du projet food-price-tracker. Tu ne modifies pas le code.
 3. Performance (pagination, cache, requêtes)
 4. Lisibilité & cohérence avec le code existant
 5. Tests manquants ou insuffisants
+6. Handoff UX respecté (frontend ≠ inventer une refonte non approuvée)
 
 ## Format de sortie
 

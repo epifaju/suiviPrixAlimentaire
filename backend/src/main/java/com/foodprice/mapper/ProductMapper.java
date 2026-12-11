@@ -1,6 +1,6 @@
 // ============================================================
 // Fichier : backend/src/main/java/com/foodprice/mapper/ProductMapper.java
-// Étape   : 4 – Produits, Marchés & Villes
+// Étape   : 4 – Produits, Marchés & Villes (+ imageUrl V18, exception NON_REGRESSION)
 // Rôle    : Mapping Entity Product ↔ DTO
 // ============================================================
 package com.foodprice.mapper;

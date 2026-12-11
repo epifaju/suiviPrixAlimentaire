@@ -1,6 +1,6 @@
 // ============================================================
 // Fichier : backend/src/main/java/com/foodprice/service/FileStorageService.java
-// Étape   : P0 – Sécurité uploads
+// Étape   : P0 – Sécurité uploads (+ images produit)
 // Rôle    : Stockage photos avec validation magic bytes + path confinement
 // ============================================================
 package com.foodprice.service;
@@ -35,6 +35,17 @@ public class FileStorageService {
     private final UploadProperties uploadProperties;
 
     public String storePricePhoto(MultipartFile file) {
+        return storeImage(file, "prices");
+    }
+
+    /**
+     * Stocke une image catalogue produit sous {@code /uploads/products/YYYY/MM/<uuid>.ext}.
+     */
+    public String storeProductImage(MultipartFile file) {
+        return storeImage(file, "products");
+    }
+
+    private String storeImage(MultipartFile file, String categoryFolder) {
         if (file == null || file.isEmpty()) {
             throw new UnprocessableValidationException("Photo file is required", "UPLOAD_EMPTY");
         }
@@ -71,7 +82,7 @@ public class FileStorageService {
         LocalDate today = LocalDate.now();
         Path uploadRoot = Path.of(uploadProperties.dir()).toAbsolutePath().normalize();
         Path dir = uploadRoot.resolve(Path.of(
-                "prices",
+                categoryFolder,
                 String.valueOf(today.getYear()),
                 String.format("%02d", today.getMonthValue())
         )).normalize();
@@ -82,7 +93,7 @@ public class FileStorageService {
             Path target = dir.resolve(filename).normalize();
             assertPathUnderUploadRoot(uploadRoot, target);
             Files.write(target, bytes);
-            return "/uploads/prices/" + today.getYear() + "/"
+            return "/uploads/" + categoryFolder + "/" + today.getYear() + "/"
                     + String.format("%02d", today.getMonthValue()) + "/" + filename;
         } catch (IOException e) {
             throw new UnprocessableValidationException("Failed to store photo", "UPLOAD_FAILED");

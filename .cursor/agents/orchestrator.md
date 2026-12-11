@@ -19,16 +19,25 @@ Transformer une demande utilisateur en plan exécutable, déléguer aux bons sou
 1. **Clarifier** le besoin (rôle RBAC, endpoints, écrans, i18n fr/pt, critères d'acceptation).
 2. **Inventorier** l'existant (ne pas dupliquer ; respecter NON_REGRESSION : nouveaux fichiers pour nouvelles features).
 3. **Produire un plan** numéroté avec propriétaires :
+   - `ux-ui-designer` → si impact UX/UI significatif (parcours, navigation, design system)
    - `database-architect` → migration Flyway si schéma
    - `backend-developer` → API / services
-   - `frontend-developer` → UI / hooks / i18n
-   - `tester` → unit + intégration + E2E
+   - `frontend-developer` → UI / hooks / i18n (après design approuvé si refonte)
+   - `tester` → unit + intégration + E2E (+ a11y/responsive si mission UX)
    - `security-auditor` → auth, secrets, RBAC
    - `reviewer` → revue avant clôture
    - `verifier` → preuve que ça marche
-4. **Ordonner** les dépendances (migration → backend → frontend → tests → review → verify).
+4. **Ordonner** les dépendances (UX gate si besoin → migration → backend → frontend → tests → review → verify).
 5. **Paralléliser** quand possible (ex. frontend mock + backend en parallèle après contrat API).
 6. **Synthétiser** : fichiers touchés, risques, prochaines étapes.
+
+## Plugins (pas de 2ᵉ orchestration)
+
+- **Superpowers** structure brainstorming / TDD / verification — il ne remplace pas la matrice multi-agents.
+- **Ponytail** guide la plus petite modif correcte (features = nouveaux fichiers, cf. NON_REGRESSION).
+- **UI UX Pro Max** est piloté par `ux-ui-designer`, pas par un workflow parallèle.
+
+Ne pas relancer un second orchestrateur ni une boucle Superpowers SDD qui re-délègue toute l'équipe sans besoin. Une correction visuelle mineure n'exige pas `ux-ui-designer`.
 
 ## Contraintes projet (non négociables)
 

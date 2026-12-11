@@ -1,3 +1,9 @@
+// ============================================================
+// Fichier : frontend/src/pages/admin/ProductsAdminPage.tsx
+// Étape   : Admin produits – CRUD + image catalogue
+// Rôle    : Gestion admin des produits (create/edit avec imageUrl)
+// ============================================================
+
 import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -9,13 +15,14 @@ import {
   useAdminDeactivateProduct,
   useAdminUpdateProduct,
 } from '@/api/useAdminCatalog';
+import { ProductImageUploadField } from '@/components/forms/ProductImageUploadField';
 import { DataTable, type DataTableSort } from '@/components/ui/DataTable';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { Badge } from '@/components/ui/Badge';
 import { Pagination } from '@/components/ui/Pagination';
 import { localizedCategory } from '@/lib/productLabels';
-import type { ProductResponse } from '@/types/product';
+import type { ProductRequest, ProductResponse } from '@/types/product';
 
 const schema = z.object({
   name: z.string().min(2),
@@ -24,6 +31,7 @@ const schema = z.object({
   defaultUnit: z.string().min(1),
   description: z.string().optional(),
   descriptionPt: z.string().optional(),
+  imageUrl: z.string().nullable().optional(),
   isActive: z.boolean(),
 });
 
@@ -58,12 +66,29 @@ export function ProductsAdminPage() {
       defaultUnit: 'kg',
       description: '',
       descriptionPt: '',
+      imageUrl: null,
       isActive: true,
     },
   });
 
+  const imageUrl = form.watch('imageUrl');
+
   const columns = useMemo(
     () => [
+      {
+        id: 'image',
+        header: t('products.columns.image'),
+        render: (r: ProductResponse) =>
+          r.imageUrl ? (
+            <img
+              src={r.imageUrl}
+              alt={t('products.image_alt')}
+              className="h-10 w-10 rounded object-cover"
+            />
+          ) : (
+            <span className="inline-block h-10 w-10 rounded bg-slate-100" aria-hidden />
+          ),
+      },
       { id: 'name', header: t('products.columns.name'), sortable: true, render: (r: ProductResponse) => r.name },
       {
         id: 'category',
@@ -111,6 +136,7 @@ export function ProductsAdminPage() {
       defaultUnit: 'kg',
       description: '',
       descriptionPt: '',
+      imageUrl: null,
       isActive: true,
     });
     setOpen(true);
@@ -125,13 +151,24 @@ export function ProductsAdminPage() {
       defaultUnit: product.defaultUnit,
       description: product.description ?? '',
       descriptionPt: product.descriptionPt ?? '',
+      imageUrl: product.imageUrl ?? null,
       isActive: product.isActive,
     });
     setOpen(true);
   }
 
   async function onSubmit(values: FormValues) {
-    const body = { ...values, variants: [] };
+    const body: ProductRequest = {
+      name: values.name,
+      category: values.category,
+      categoryPt: values.categoryPt || undefined,
+      defaultUnit: values.defaultUnit,
+      description: values.description || undefined,
+      descriptionPt: values.descriptionPt || undefined,
+      imageUrl: values.imageUrl ?? null,
+      variants: [],
+      isActive: values.isActive,
+    };
     if (editing) {
       await updateMut.mutateAsync({ id: editing.id, body });
     } else {
@@ -184,25 +221,30 @@ export function ProductsAdminPage() {
           <input
             className="rounded border px-3 py-2"
             {...form.register('category')}
-            placeholder={`${t('products.columns.category')} (FR)`}
+            placeholder={t('products.category_fr_placeholder')}
           />
           <input
             className="rounded border px-3 py-2"
             {...form.register('categoryPt')}
-            placeholder={`${t('products.columns.category')} (PT)`}
+            placeholder={t('products.category_pt_placeholder')}
           />
           <input className="rounded border px-3 py-2" {...form.register('defaultUnit')} placeholder={t('products.columns.unit')} />
           <textarea
             className="rounded border px-3 py-2"
             rows={2}
             {...form.register('description')}
-            placeholder="Description (FR)"
+            placeholder={t('products.description_fr_placeholder')}
           />
           <textarea
             className="rounded border px-3 py-2"
             rows={2}
             {...form.register('descriptionPt')}
-            placeholder="Descrição (PT)"
+            placeholder={t('products.description_pt_placeholder')}
+          />
+          <ProductImageUploadField
+            value={imageUrl}
+            onChange={(url) => form.setValue('imageUrl', url, { shouldDirty: true })}
+            disabled={createMut.isPending || updateMut.isPending}
           />
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" {...form.register('isActive')} />

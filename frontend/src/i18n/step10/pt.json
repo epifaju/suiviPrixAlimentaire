@@ -18,10 +18,20 @@
       "name": "Nome",
       "category": "Categoria",
       "unit": "Unidade",
-      "status": "Estado"
+      "status": "Estado",
+      "image": "Imagem"
     },
     "active": "Ativo",
-    "inactive": "Inativo"
+    "inactive": "Inativo",
+    "description_fr_placeholder": "Descrição (FR)",
+    "description_pt_placeholder": "Descrição (PT)",
+    "category_fr_placeholder": "Categoria (FR)",
+    "category_pt_placeholder": "Categoria (PT)",
+    "image_label": "Imagem do produto (opcional)",
+    "image_choose": "Escolher imagem",
+    "image_remove": "Remover imagem",
+    "image_alt": "Pré-visualização da imagem do produto",
+    "image_error": "Falha no envio da imagem"
   },
   "markets": {
     "title": "Gestão de mercados",

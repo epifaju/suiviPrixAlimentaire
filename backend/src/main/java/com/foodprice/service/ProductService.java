@@ -10,6 +10,7 @@ import com.foodprice.dto.product.CategoryOptionDto;
 import com.foodprice.dto.product.ProductRequest;
 import com.foodprice.dto.product.ProductResponse;
 import com.foodprice.entity.Product;
+import com.foodprice.exception.BusinessException;
 import com.foodprice.exception.ResourceNotFoundException;
 import com.foodprice.mapper.ProductMapper;
 import com.foodprice.repository.ProductRepository;
@@ -26,10 +27,13 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.util.List;
+import java.util.regex.Pattern;
 
 @Service
 @RequiredArgsConstructor
 public class ProductService {
+
+    static final String PRODUCT_IMAGE_URL_PREFIX = "/uploads/products/";
 
     private final ProductRepository productRepository;
     private final ProductMapper productMapper;
@@ -74,6 +78,7 @@ public class ProductService {
     @PreAuthorize("hasRole('ADMIN')")
     @CacheEvict(value = CacheConfig.CACHE_PRODUCT_CATEGORIES, allEntries = true)
     public ProductResponse createProduct(ProductRequest request, String ipAddress) {
+        validateProductImageUrl(request.imageUrl());
         Product product = productMapper.toEntity(request);
         Product saved = productRepository.save(product);
 
@@ -96,6 +101,7 @@ public class ProductService {
             @CacheEvict(value = CacheConfig.CACHE_PRODUCT_CATEGORIES, allEntries = true)
     })
     public ProductResponse updateProduct(Long id, ProductRequest request, String ipAddress) {
+        validateProductImageUrl(request.imageUrl());
         Product product = findProductOrThrow(id);
         productMapper.updateEntity(request, product);
         Product saved = productRepository.save(product);
@@ -136,5 +142,30 @@ public class ProductService {
     private Product findProductOrThrow(Long id) {
         return productRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found: " + id, "PRODUCT_NOT_FOUND"));
+    }
+
+    /**
+     * Si {@code imageUrl} est non null, doit commencer par {@code /uploads/products/}.
+     */
+    private static final Pattern PRODUCT_IMAGE_URL_PATTERN = Pattern.compile(
+            "^/uploads/products/\\d{4}/\\d{2}/[0-9a-fA-F-]{36}\\.(jpg|jpeg|png|webp)$"
+    );
+
+    private void validateProductImageUrl(String imageUrl) {
+        if (imageUrl == null) {
+            return;
+        }
+        if (imageUrl.contains("..") || imageUrl.contains("\\") || imageUrl.indexOf('\0') >= 0) {
+            throw new BusinessException(
+                    "Product imageUrl contains illegal path segments",
+                    "PRODUCT_IMAGE_URL_INVALID"
+            );
+        }
+        if (!PRODUCT_IMAGE_URL_PATTERN.matcher(imageUrl).matches()) {
+            throw new BusinessException(
+                    "Product imageUrl must match /uploads/products/YYYY/MM/<uuid>.(jpg|png|webp)",
+                    "PRODUCT_IMAGE_URL_INVALID"
+            );
+        }
     }
 }

@@ -149,7 +149,8 @@
     "cta_register": "Créer un compte",
     "cta_browse": "Parcourir sans compte",
     "trust_data": "Données vérifiées et traçables",
-    "select_city_hint": "Choisissez votre ville pour des prix pertinents"
+    "select_city_hint": "Choisissez votre ville pour des prix pertinents",
+    "product_image_alt": "Image du produit {{name}}"
   },
   "prices": {
     "title": "Prix",

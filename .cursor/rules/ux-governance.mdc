@@ -1,0 +1,77 @@
+
+---
+description: Gouvernance UX/UI, accessibilité et design system
+globs: ["frontend/**/*", "design-system/**/*", "docs/ux/**/*"]
+alwaysApply: false
+---
+
+# UX Governance
+
+## Source of truth
+
+The approved design system is the reference
+for all frontend implementations.
+
+Read:
+
+design-system/food-price-monitor/MASTER.md
+
+Check page-specific overrides when available.
+
+## Agent responsibilities
+
+- Orchestrator coordinates UX missions.
+- UX/UI Designer owns design recommendations.
+- Frontend Developer implements approved designs.
+- Backend Developer preserves business behavior.
+- Tester validates usability and regressions.
+- Reviewer checks design system compliance.
+
+## Mandatory rules
+
+- Preserve existing business functionality.
+- Preserve API contracts and authorization.
+- Reuse existing React components.
+- Reuse existing design tokens.
+- Avoid duplicate component libraries.
+- Avoid unnecessary dependencies.
+- Maintain responsive layouts.
+- Maintain accessible interaction states.
+- Display price units and currencies clearly.
+- Display data freshness and validation status.
+
+## Plugin coordination
+
+Superpowers:
+Planning, TDD, verification and reviews.
+
+UI UX Pro Max:
+UX audit, design system, visual guidance
+and accessibility recommendations.
+
+Ponytail:
+Minimal implementation and code reuse.
+
+## Conflict resolution
+
+Priority:
+
+1. Security and data integrity.
+2. Approved business requirements.
+3. Accessibility and functional correctness.
+4. Approved design system.
+5. Implementation simplicity.
+6. Aesthetic preferences.
+
+Never sacrifice accessibility or correctness
+to reduce the amount of code.
+
+## Approval gates
+
+No large-scale redesign without:
+
+- UX audit
+- Approved redesign plan
+- Approved design system
+- Defined acceptance criteria
+- Human approval

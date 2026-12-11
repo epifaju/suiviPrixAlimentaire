@@ -296,6 +296,7 @@ class PriceEntryServiceTest {
                 List.of(),
                 entry.getProduct().getDescription(),
                 entry.getProduct().getDescriptionPt(),
+                entry.getProduct().getImageUrl(),
                 true,
                 entry.getProduct().getCreatedAt()
         );

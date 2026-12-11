@@ -1,7 +1,7 @@
 // ============================================================
 // Fichier : backend/src/main/java/com/foodprice/controller/UploadController.java
-// Étape   : P0 – Sécurité uploads
-// Rôle    : Téléversement photos (JWT USER+)
+// Étape   : P0 – Sécurité uploads (+ image produit ADMIN)
+// Rôle    : Téléversement photos (JWT USER+ / ADMIN)
 // ============================================================
 package com.foodprice.controller;
 
@@ -24,7 +24,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/v1/uploads")
 @RequiredArgsConstructor
-@Tag(name = "Uploads", description = "Téléversement de fichiers (photos de preuve)")
+@Tag(name = "Uploads", description = "Téléversement de fichiers (photos de preuve, images produit)")
 public class UploadController {
 
     private final FileStorageService fileStorageService;
@@ -36,6 +36,16 @@ public class UploadController {
             @RequestPart("file") MultipartFile file
     ) {
         String url = fileStorageService.storePricePhoto(file);
+        return ResponseEntity.ok(ApiResponse.ok(Map.of("url", url)));
+    }
+
+    @PostMapping(value = "/product-image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "Téléverser une image catalogue pour un produit")
+    public ResponseEntity<ApiResponse<Map<String, String>>> uploadProductImage(
+            @RequestPart("file") MultipartFile file
+    ) {
+        String url = fileStorageService.storeProductImage(file);
         return ResponseEntity.ok(ApiResponse.ok(Map.of("url", url)));
     }
 }

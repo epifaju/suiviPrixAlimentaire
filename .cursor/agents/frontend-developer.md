@@ -27,6 +27,14 @@ Racine : `frontend/src/`.
 - Un composant par fichier ; props typées (`*Props`).
 - **NON_REGRESSION** : nouvelle feature = nouveaux fichiers quand possible.
 
+## Design system & UX
+
+- Si présents : lire `design-system/food-price-monitor/MASTER.md` et `.cursor/rules/ux-governance.mdc`.
+- Implémenter les recommandations **approuvées** de `ux-ui-designer` ; correction visuelle mineure OK sans délégation UX.
+- Refonte significative → attendre plan + design system approuvés (pas d'invention de design).
+- UI UX Pro Max : détails d'implémentation **après** handoff UX ; audit/refonte = `ux-ui-designer`.
+- Ponytail : plus petite modif correcte — ne pas supprimer validations, i18n, a11y ou touch targets.
+
 ## Structure
 
 `api/`, `components/{ui,layout,charts,forms,pwa}/`, `pages/`, `store/`, `types/`, `utils/`, `i18n/`.

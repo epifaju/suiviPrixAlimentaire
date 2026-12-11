@@ -1,6 +1,6 @@
 // ============================================================
 // Fichier : backend/src/main/java/com/foodprice/entity/Product.java
-// Étape   : 2 – Schéma base de données
+// Étape   : 2 – Schéma base de données (+ imageUrl V18, exception NON_REGRESSION)
 // Rôle    : Entity JPA – table products
 // ============================================================
 package com.foodprice.entity;
@@ -56,6 +56,10 @@ public class Product {
 
     @Column(name = "description_pt", columnDefinition = "text")
     private String descriptionPt;
+
+    /** URL relative de l'image catalogue (ex. /uploads/products/2026/12/uuid.jpg). Nullable. */
+    @Column(name = "image_url", length = 500)
+    private String imageUrl;
 
     @Column(name = "is_active", nullable = false)
     private Boolean active = true;
