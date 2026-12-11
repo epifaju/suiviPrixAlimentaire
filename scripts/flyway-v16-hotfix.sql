@@ -1,14 +1,45 @@
 -- ============================================================
 -- Fichier : scripts/flyway-v16-hotfix.sql
 -- Rôle    : Contournement ops après échec Flyway V16 (from-scratch)
--- Voir    : docs/FLYWAY.md
+-- Voir    : docs/FLYWAY.md (contrat bootstrap)
+-- Date    : 2026-03-11
 -- ============================================================
--- Ne remplace PAS V16 (immuable). À exécuter MANUELLEMENT sur la DB
--- après un migrate failed (23505 / uq_price_entries_product_market_collector_date),
--- puis : ./mvnw -B flyway:repair && ./mvnw -B flyway:migrate
+-- Ne remplace PAS V16 (immuable). Hors classpath:db/migration.
+-- Prérequis : V15 success=true ; V16 failed ou absente.
+-- Ensuite  : flyway repair && flyway migrate → V17.
+-- Idempotent : rejouable sans effet de bord si V16 déjà soldée.
 -- ============================================================
 
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM information_schema.tables
+        WHERE table_schema = 'public'
+          AND table_name = 'flyway_schema_history'
+    ) THEN
+        RAISE EXCEPTION 'flyway_schema_history absent — lancer migrate avant ce hotfix';
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1 FROM flyway_schema_history
+        WHERE version = '15' AND success = TRUE
+    ) THEN
+        RAISE EXCEPTION 'V15 non appliquée — hotfix V16 refusé (prérequis manquant)';
+    END IF;
+
+    IF EXISTS (
+        SELECT 1 FROM flyway_schema_history
+        WHERE version = '16' AND success = TRUE
+    ) THEN
+        RAISE NOTICE 'V16 déjà success=true — DML pilote éventuellement rejoué (ON CONFLICT / NOT EXISTS), historique Flyway inchangé';
+    END IF;
+END $$;
+
 BEGIN;
+
+-- Sérialise les runs concurrent (bootstrap Compose / CI / ops manuel)
+SELECT pg_advisory_xact_lock(hashtext('foodprice.flyway.v16.hotfix'));
 
 -- --- Règles de validation (idempotent, même logique que V16) ---
 INSERT INTO validation_rules (product_id, rule_type, threshold_pct, min_price, max_price, description, created_by, is_active)
@@ -75,7 +106,7 @@ JOIN users u ON u.email = 'collector@foodprice.local'
 WHERE EXISTS (SELECT 1 FROM users WHERE email = 'collector@foodprice.local')
 ON CONFLICT (product_id, market_id, collector_id, price_date) DO NOTHING;
 
--- --- Soldater V16 dans flyway_schema_history (évite un re-fail au prochain migrate) ---
+-- --- Soldater V16 dans flyway_schema_history ---
 DELETE FROM flyway_schema_history
 WHERE version = '16' AND success = FALSE;
 
@@ -108,6 +139,6 @@ WHERE NOT EXISTS (
 
 COMMIT;
 
--- Ensuite (hôte) :
---   cd backend && ./mvnw -B flyway:repair && ./mvnw -B flyway:migrate
+-- Ensuite (hôte / flyway-init) :
+--   flyway repair && flyway migrate
 -- → checksum V16 realigné, V17 appliquée.

@@ -32,15 +32,27 @@ Définir des secrets forts :
 
 ## 4. Démarrer la stack
 
+Fresh start (volume vide inclus) — **pas de psql / hotfix manuel** :
+
 ```bash
-docker compose -f docker-compose.prod.yml --env-file .env.prod build
-docker compose -f docker-compose.prod.yml --env-file .env.prod up -d
+docker compose -f docker-compose.prod.yml --env-file .env.prod down -v
+docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+```
+
+Ordre : `postgres` (healthy) → `flyway-init` (bootstrap V1–V17 + hotfix V16 hors classpath, exit 0) → `backend` → `frontend`.  
+Détail du contrat : [FLYWAY.md](./FLYWAY.md).
+
+Sans reset de volume (mise à jour) :
+
+```bash
+docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
 ```
 
 Vérifications :
 
 ```bash
-docker compose -f docker-compose.prod.yml ps
+docker compose -f docker-compose.prod.yml --env-file .env.prod ps
+docker compose -f docker-compose.prod.yml --env-file .env.prod logs flyway-init --tail 40
 curl -s http://localhost/actuator/health
 ```
 
@@ -94,6 +106,8 @@ GitHub Actions (`.github/workflows/ci.yml`) : sur push/PR vers `main`, job **bac
 
 | Symptôme | Action |
 |----------|--------|
-| Backend unhealthy | `docker logs fpt-backend-prod` — attendre Flyway (~90 s) |
+| `flyway-init` exit ≠ 0 | `docker logs fpt-flyway-init-prod` — gate V1–V17 ; voir [FLYWAY.md](./FLYWAY.md) |
+| Backend unhealthy | `docker logs fpt-backend-prod` — démarrer seulement **après** `flyway-init` OK ; attendre health (~2 min) |
 | 502 sur /api | Vérifier que `fpt-backend-prod` est healthy |
 | PWA ne s'installe pas | HTTPS requis en production (localhost OK en dev) |
+| Rollback stack | `docker compose -f docker-compose.prod.yml --env-file .env.prod down` ; restaurer un `pg_dump` si besoin, puis `up -d --build` |

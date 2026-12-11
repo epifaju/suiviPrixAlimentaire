@@ -1,0 +1,49 @@
+# ============================================================
+# Overlay de référence — service flyway-init (contrat bootstrap V16)
+# Voir : docs/FLYWAY.md
+# ============================================================
+# flyway-init est désormais INTÉGRÉ dans docker-compose.yml et
+# docker-compose.prod.yml. Ce fichier reste un extrait documentaire /
+# diff de référence ; un fresh start n’a plus besoin de l’overlay :
+#
+#   docker compose down -v && docker compose up -d --build
+#
+# Usage overlay (optionnel, si vous voulez forcer/override) :
+#   docker compose -f docker-compose.yml -f docker-compose.flyway-init.yml up -d --build
+# ============================================================
+
+services:
+  flyway-init:
+    build:
+      context: .
+      dockerfile: scripts/Dockerfile.flyway-init
+    container_name: fpt-flyway-init
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: foodprice
+      DB_USER: ${DB_USER:-foodprice}
+      DB_PASS: ${DB_PASS:-foodprice_dev}
+      FLYWAY_URL: jdbc:postgresql://postgres:5432/foodprice
+      FLYWAY_USER: ${DB_USER:-foodprice}
+      FLYWAY_PASSWORD: ${DB_PASS:-foodprice_dev}
+      FLYWAY_LOCATIONS: filesystem:/flyway/sql
+      HOTFIX_SQL: /scripts/flyway-v16-hotfix.sql
+      WAIT_SECONDS: "120"
+    volumes:
+      # Migrations immuables V1–V17 (lecture seule) — PAS le hotfix
+      - ./backend/src/main/resources/db/migration:/flyway/sql:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - fpt-network
+    restart: "no"
+
+  # Backend démarre seulement après bootstrap réussi (exit 0).
+  backend:
+    depends_on:
+      postgres:
+        condition: service_healthy
+      flyway-init:
+        condition: service_completed_successfully

@@ -1,0 +1,32 @@
+# ============================================================
+# Fichier : scripts/Dockerfile.flyway-init
+# Rôle    : Image one-shot flyway-init (CLI Flyway + psql + bootstrap)
+# Voir    : docs/FLYWAY.md (contrat bootstrap)
+# ============================================================
+# Build (depuis la racine du monorepo) :
+#   docker build -f scripts/Dockerfile.flyway-init -t fpt-flyway-init .
+# ============================================================
+FROM flyway/flyway:10
+
+USER root
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends postgresql-client bash \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY scripts/flyway-v16-hotfix.sql /scripts/flyway-v16-hotfix.sql
+COPY scripts/flyway-bootstrap.sh /scripts/flyway-bootstrap.sh
+# Windows checkout peut livrer CRLF → sinon /usr/bin/env: 'bash\r'
+RUN sed -i 's/\r$//' /scripts/flyway-bootstrap.sh /scripts/flyway-v16-hotfix.sql \
+    && chmod +x /scripts/flyway-bootstrap.sh
+
+# Migrations montées en volume Compose → /flyway/sql (recommandé)
+# ou COPY backend/src/main/resources/db/migration /flyway/sql
+
+ENV DB_HOST=postgres \
+    DB_PORT=5432 \
+    DB_NAME=foodprice \
+    FLYWAY_LOCATIONS=filesystem:/flyway/sql \
+    HOTFIX_SQL=/scripts/flyway-v16-hotfix.sql \
+    WAIT_SECONDS=120
+
+ENTRYPOINT ["/scripts/flyway-bootstrap.sh"]

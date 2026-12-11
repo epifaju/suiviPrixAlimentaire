@@ -18,6 +18,35 @@ services:
     networks:
       - fpt-prod-network
 
+  # One-shot : bootstrap Flyway V1–V17 (hotfix V16 hors classpath) avant le backend.
+  # Voir docs/FLYWAY.md — restart: "no" → condition service_completed_successfully.
+  flyway-init:
+    build:
+      context: .
+      dockerfile: scripts/Dockerfile.flyway-init
+    container_name: fpt-flyway-init-prod
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: foodprice
+      DB_USER: ${DB_USER}
+      DB_PASS: ${DB_PASS}
+      FLYWAY_URL: jdbc:postgresql://postgres:5432/foodprice
+      FLYWAY_USER: ${DB_USER}
+      FLYWAY_PASSWORD: ${DB_PASS}
+      FLYWAY_LOCATIONS: filesystem:/flyway/sql
+      HOTFIX_SQL: /scripts/flyway-v16-hotfix.sql
+      WAIT_SECONDS: "180"
+    volumes:
+      # Migrations immuables V1–V17 (RO) — PAS le hotfix
+      - ./backend/src/main/resources/db/migration:/flyway/sql:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - fpt-prod-network
+    restart: "no"
+
   backend:
     build:
       context: ./backend
@@ -36,6 +65,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      flyway-init:
+        condition: service_completed_successfully
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:8080/actuator/health || exit 1"]
       interval: 30s

@@ -1,0 +1,4 @@
+# Shell / Flyway bootstrap — LF obligatoire (évite /usr/bin/env: 'bash\r' sous Linux)
+*.sh text eol=lf
+scripts/flyway-v16-hotfix.sql text eol=lf
+scripts/Dockerfile.flyway-init text eol=lf

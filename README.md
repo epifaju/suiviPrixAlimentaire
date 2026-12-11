@@ -25,17 +25,29 @@ Stack : **Java 21 / Spring Boot 3.3**, **React 18 / Vite 5**, **PostgreSQL 16**,
 cp .env.prod.example .env.prod
 # Éditer .env.prod : DB_USER, DB_PASS, JWT_SECRET (≥ 32 caractères)
 
-docker compose -f docker-compose.prod.yml --env-file .env.prod build
-docker compose -f docker-compose.prod.yml --env-file .env.prod up -d
+docker compose -f docker-compose.prod.yml --env-file .env.prod down -v
+docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
 ```
+
+`flyway-init` (one-shot) applique V1–V17 avant le backend — pas de hotfix manuel. Voir [docs/FLYWAY.md](docs/FLYWAY.md).
 
 Application : **http://localhost** (nginx → API + SPA)  
 Santé API : `curl http://localhost/actuator/health`
 
 ## Développement local
 
+Stack Docker complète (recommandé, fresh inclus) :
+
+```bash
+docker compose down -v
+docker compose up -d --build
+```
+
+Backend / frontend hors Docker (Postgres seul) :
+
 ```bash
 docker compose up -d postgres
+# puis bootstrap si volume vide : docker compose up flyway-init  (ou scripts/flyway-bootstrap.*)
 cd backend && ./mvnw spring-boot:run
 cd frontend && npm install && npm run dev
 ```
@@ -80,7 +92,7 @@ cd frontend && npm test   # Vitest + couverture ≥ 70 % (lib, store, pwa, chart
 
 ### Tests E2E (Playwright)
 
-Prérequis : stack Docker démarrée (`docker compose up -d`).
+Prérequis : stack Docker démarrée (`docker compose up -d --build`).
 
 ```bash
 cd frontend
@@ -113,7 +125,7 @@ E2E_BASE_URL=http://localhost:15174 npm run test:e2e
 | 7 | Alertes de prix | OK |
 | 8 | Journalisation des actions critiques (audit) | OK |
 | 9 | API documentée (Swagger UI) | OK |
-| 10 | Docker Compose prod démarre (< 2 min) | OK (`docker compose -f docker-compose.prod.yml up -d`) |
+| 10 | Docker Compose prod démarre (< 2 min) | OK (`docker compose -f docker-compose.prod.yml up -d --build` ; `flyway-init` inclus) |
 
 ## Structure du projet
 
@@ -121,14 +133,16 @@ E2E_BASE_URL=http://localhost:15174 npm run test:e2e
 backend/          API Spring Boot, Flyway, tests JUnit
 frontend/         SPA React, PWA, Vitest
 docs/             API, déploiement, pilote, Phase 2, mobile, hors-scope
-docker-compose.yml        Développement
-docker-compose.prod.yml   Production
+docker-compose.yml        Développement (+ flyway-init)
+docker-compose.prod.yml   Production (+ flyway-init)
+scripts/                  Bootstrap Flyway (V16 hotfix hors classpath)
 ```
 
 ## Documentation
 
 - [Référence API](docs/API.md)
 - [Guide de déploiement VPS](docs/DEPLOYMENT.md)
+- [Flyway — bootstrap V16 / fresh](docs/FLYWAY.md)
 - [Guide pilote Guinée-Bissau](docs/PILOT.md)
 - [Phase 2](docs/PHASE2.md) — communauté, ruptures, API partenaire env-only
 - [Mobile / Capacitor](docs/MOBILE.md) — scaffold PWA + Capacitor (pas de stores)

@@ -6,6 +6,15 @@ Ce document accompagne le **déploiement pilote** (priorité 2) avant la Phase 2
 
 ### Développement (Docker)
 
+Fresh (volume vide) — bootstrap Flyway automatisé via `flyway-init` (voir [FLYWAY.md](./FLYWAY.md)) :
+
+```bash
+docker compose down -v
+docker compose up -d --build
+```
+
+Sans reset de volume :
+
 ```bash
 docker compose up -d --build
 ```
@@ -16,6 +25,8 @@ docker compose up -d --build
 | API | http://localhost:8082 |
 | Swagger | http://localhost:8082/swagger-ui.html |
 | Adminer (BDD) | http://localhost:8081 |
+
+Preuve santé : `curl -s http://localhost:8082/actuator/health` et `docker compose logs flyway-init --tail 20`.
 
 ### Production (VPS)
 
@@ -39,7 +50,8 @@ Créer des comptes réels via **Admin → Utilisateurs** avant le terrain.
 - **Marchés** : Bandim, Pentenchu, Ajuda, Luanda, 17 de Setembro, Bra, Port, Supermercado Centro
 - **Produits** : 15 produits essentiels (riz, huile, lait, etc.)
 
-La migration **V16** ajoute : règles MIN_MAX sur riz/lait/huile, affectations collecteur sur 3 marchés, historique 30 j sur riz/lait (Bandim).
+La migration **V16** ajoute : règles MIN_MAX sur riz/lait/huile, affectations collecteur sur 3 marchés, historique 30 j sur riz/lait (Bandim).  
+Sur base vide, le service Compose `flyway-init` applique le contournement ops (hotfix hors classpath) avant le démarrage du backend — aucun `psql` manuel pour un fresh start.
 
 ## 4. Protocole de collecte quotidienne
 
