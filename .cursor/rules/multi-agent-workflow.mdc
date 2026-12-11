@@ -1,0 +1,39 @@
+---
+description: Workflow multi-agents — quand et comment déléguer aux sous-agents du projet
+alwaysApply: true
+---
+
+# Multi-agent food-price-tracker
+
+Les sous-agents vivent dans `.cursor/agents/`. Délègue via le Task tool ou `/nom-agent`.
+
+## Matrice de délégation
+
+| Situation | Agent |
+|-----------|--------|
+| Feature multi-couches / épique / ambiguë | `orchestrator` d'abord |
+| API, services, JWT, controllers Java | `backend-developer` |
+| Pages, hooks, i18n, Tailwind | `frontend-developer` |
+| Nouvelle table / index / ENUM | `database-architect` |
+| Tests JUnit / Vitest / Playwright | `tester` |
+| Revue avant merge / fin de feature | `reviewer` |
+| Auth, RBAC, uploads, secrets | `security-auditor` |
+| Docker, Nginx, env, CI | `devops-engineer` |
+| Erreur runtime / test rouge / 5xx | `debugger` |
+| « C'est fini » à prouver | `verifier` |
+
+## Pipeline feature typeique
+
+1. `orchestrator` → plan + critères d'acceptation  
+2. `database-architect` (si schéma) → `backend-developer` → `frontend-developer`  
+3. `tester` (parallélisable avec fin de frontend)  
+4. `security-auditor` si surface sensible  
+5. `reviewer` → `verifier`
+
+Paralléliser backend/frontend seulement après contrat API clair.
+
+## Rappels
+
+- Respecter `.cursorrules` (NON_REGRESSION, Flyway immuable, DTO-only, RBAC, i18n).
+- Descriptions d'agents : préférer l'invocation explicite `/orchestrator` pour les grosses demandes.
+- Isoler les worktrees si plusieurs agents écrivent en parallèle sur les mêmes fichiers.
