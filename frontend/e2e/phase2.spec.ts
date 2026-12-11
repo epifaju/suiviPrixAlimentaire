@@ -11,6 +11,7 @@ test.describe('Phase 2', () => {
 
   test('contribuer page shows login hint when anonymous', async ({ page }) => {
     await page.goto(`${base}/contribuer`);
-    await expect(page.getByText(/connectez-vous|inicie sessão/i)).toBeVisible();
+    // Texte partagé entre <p> et <button> → cibler le paragraphe (évite strict mode)
+    await expect(page.getByRole('paragraph').filter({ hasText: /connectez-vous|inicie sessão/i })).toBeVisible();
   });
 });

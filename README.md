@@ -88,16 +88,16 @@ cd backend && ./mvnw test
 cd frontend && npm test   # Vitest + couverture ≥ 70 % (lib, store, pwa, chartUtils, UI de base)
 ```
 
-**CI** : GitHub Actions (`.github/workflows/ci.yml`) — jobs `backend` (JDK 21 tests), `frontend` (Node 20 test+build), et **`flyway-gate`** (Postgres 16 + `scripts/flyway-bootstrap.sh`, gates V1–V17). Voir [docs/FLYWAY.md](docs/FLYWAY.md#procédure--ci) et [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#8-ci).
+**CI** : GitHub Actions (`.github/workflows/ci.yml`) — jobs `backend`, `frontend`, **`flyway-gate`** (bootstrap V1–V17), et **`e2e`** (Compose + smoke Playwright Chromium, seed V9, zéro secret). Voir [docs/FLYWAY.md](docs/FLYWAY.md#procédure--ci) et [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#8-ci).
 ### Tests E2E (Playwright)
 
-Prérequis : stack Docker démarrée (`docker compose up -d --build`).
+Prérequis : stack Docker démarrée (`docker compose up -d --build`). En CI, le job `e2e` fait `docker compose up -d --build --wait` puis le smoke (workers=1, Chromium).
 
 ```bash
 cd frontend
 npm install
 npx playwright install chromium
-E2E_BASE_URL=http://localhost:15174 npm run test:e2e
+E2E_BASE_URL=http://localhost:15174 E2E_API_URL=http://localhost:8082 npm run test:e2e
 ```
 
 ## Feuille de route post-MVP

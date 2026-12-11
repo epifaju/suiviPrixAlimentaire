@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { login, TEST_ACCOUNTS } from './helpers';
+import { login, TEST_ACCOUNTS, waitForSpinnersGone } from './helpers';
 
 test.describe('Parcours admin et collecteur', () => {
   test('admin : règles de validation', async ({ page }) => {
@@ -7,6 +7,7 @@ test.describe('Parcours admin et collecteur', () => {
     await page.goto('/admin/regles');
     await expect(page.getByTestId('rules-admin-title')).toBeVisible();
     await expect(page.getByRole('button', { name: /nouvelle règle|nova regra/i })).toBeVisible();
+    await waitForSpinnersGone(page);
     await expect(page.getByText(/MEDIAN_DEVIATION|Écart médiane|Desvio da mediana/i).first()).toBeVisible({
       timeout: 15_000,
     });

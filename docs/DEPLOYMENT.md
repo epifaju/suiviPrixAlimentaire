@@ -107,8 +107,41 @@ GitHub Actions (`.github/workflows/ci.yml`) : sur push/PR vers `main` —
 | **backend** | `./mvnw -B test` (JDK 21) |
 | **frontend** | `npm ci` / `npm test` / `npm run build` (Node 20) |
 | **flyway-gate** | Postgres 16 + `scripts/flyway-bootstrap.sh` (fresh V1–V17, hotfix hors classpath) |
+| **e2e** | Stack `docker compose` (postgres + **flyway-init**/bootstrap + backend + frontend) → smoke Playwright Chromium |
 
-Aucun secret requis pour la CI (credentials gate = defaults `foodprice` / `foodprice_dev`). Détail : [FLYWAY.md § CI](./FLYWAY.md#procédure--ci).
+### Job `e2e` (smoke)
+
+- **Autonome** : ne dépend pas de `flyway-gate` ; le même contrat bootstrap passe par le service Compose `flyway-init` (`scripts/flyway-bootstrap.sh`, pas un `flyway:migrate` nu).
+- **Ports** : frontend `http://localhost:15174`, API `http://localhost:8082` (`E2E_BASE_URL` / `E2E_API_URL`).
+- **Smoke** : `public-catalog`, `signup-smoke`, `admin-workflow`, `stock-shortages-pagination-smoke`, et `prd-gaps` filtré `--grep "PRD gaps - API"`.
+- **Hors smoke** : `assignments-smoke`, `stock-shortages-admin`, `phase2`, `prd-gaps` UI.
+- **Playwright** : `CI=true`, `--workers=1`, Chromium only (`npx playwright install --with-deps chromium`).
+- **Comptes** : seed V9 (`admin@` / `collector@` / `validator@foodprice.local`) — **aucun secret GitHub**.
+- **Timeout** : 45 min ; artefacts `playwright-report/` + `test-results/` uploadés **on failure**.
+- **Teardown** : `docker compose down -v` en `always()`.
+
+Vérif locale équivalente :
+
+```bash
+docker compose up -d --build --wait postgres flyway-init backend frontend
+cd frontend && npm ci && npx playwright install --with-deps chromium
+CI=true E2E_BASE_URL=http://localhost:15174 E2E_API_URL=http://localhost:8082 \
+  npx playwright test e2e/public-catalog.spec.ts e2e/signup-smoke.spec.ts \
+  e2e/admin-workflow.spec.ts e2e/stock-shortages-pagination-smoke.spec.ts --workers=1
+CI=true E2E_BASE_URL=http://localhost:15174 E2E_API_URL=http://localhost:8082 \
+  npx playwright test e2e/prd-gaps.spec.ts --grep "PRD gaps - API" --workers=1
+```
+
+### Rollback CI / stack
+
+| Situation | Action |
+|-----------|--------|
+| Job `e2e` rouge après merge | Inspecter artefact Playwright ; revert du commit UI/API si régression confirmée |
+| Compose coincé sur le runner | Step teardown `down -v` ; relancer le workflow |
+| Gate Flyway rouge | Bloquer merge ; corriger via **nouvelle** migration (V1–V17 immuables) — voir [FLYWAY.md](./FLYWAY.md) |
+
+Aucun secret requis pour la CI (credentials = defaults `foodprice` / `foodprice_dev` + seed V9). Détail Flyway : [FLYWAY.md § CI](./FLYWAY.md#procédure--ci).
+
 ## Dépannage
 
 | Symptôme | Action |

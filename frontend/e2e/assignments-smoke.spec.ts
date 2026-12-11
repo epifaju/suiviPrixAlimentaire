@@ -38,9 +38,10 @@ test.describe('Admin assignations smoke', () => {
     await page.goto('/admin/assignations');
 
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    // Éviter .or(getByText(/assignation/)) : match nav + contenu → strict mode
     await expect(
-      page.getByRole('button', { name: /nouvelle|nova|new/i }).or(page.getByText(/assignation/i).first()),
-    ).toBeVisible();
+      page.getByRole('button', { name: /nouvelle assignation|nova atribuição/i }),
+    ).toBeVisible({ timeout: 15_000 });
   });
 
   test('user : accès /admin/assignations redirigé vers 403', async ({ page, request }) => {

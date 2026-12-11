@@ -301,7 +301,7 @@ DB_HOST=localhost DB_PORT=5432 \
 | **`backend`** | Logique métier (Mockito / MockMvc), compile, surefire | Pas de Postgres de service ; pas de bootstrap V1–V17 |
 | **`flyway-gate`** | Contrat P5 from-scratch : bootstrap + Gate A + Gate B | Pas les tests unitaires Java |
 
-Les deux jobs tournent **en parallèle**. Un merge sain exige les deux verts (branch protection).
+Les jobs `backend` / `frontend` / `flyway-gate` tournent **en parallèle**. Le job **`e2e`** (Playwright) réutilise Compose + `flyway-init` (même bootstrap) ; un merge sain exige les gates verts (branch protection).
 
 ### Tests unitaires / IT (hors gate)
 
