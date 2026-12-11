@@ -1,7 +1,7 @@
 # ============================================================
 # Fichier : .github/workflows/ci.yml
-# Étape : P2 – CI GitHub Actions
-# Rôle : Tests backend (JDK 21) + frontend (Node 20) sur push/PR
+# Étape : P2 / P5 – CI GitHub Actions
+# Rôle : Tests backend + frontend + gate Flyway fresh (V1–V17)
 # ============================================================
 name: CI
 
@@ -65,3 +65,132 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  # Contrat P5 : bootstrap from-scratch V1–V17 via scripts/flyway-bootstrap.sh
+  # (hotfix V16 hors classpath). Pas de flyway:migrate nu. Aucun secret GitHub.
+  flyway-gate:
+    name: Flyway gate (V1–V17)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: foodprice
+          POSTGRES_USER: foodprice
+          POSTGRES_PASSWORD: foodprice_dev
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U foodprice -d foodprice"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends postgresql-client
+
+      - name: Prepare bootstrap scripts
+        run: |
+          chmod +x scripts/flyway-bootstrap.sh backend/mvnw
+          # Checkout Windows peut livrer CRLF → sinon /usr/bin/env: 'bash\r'
+          sed -i 's/\r$//' scripts/flyway-bootstrap.sh scripts/flyway-v16-hotfix.sql
+
+      - name: Flyway bootstrap (fresh V1–V17)
+        env:
+          DB_HOST: localhost
+          DB_PORT: "5432"
+          DB_NAME: foodprice
+          DB_USER: foodprice
+          DB_PASS: foodprice_dev
+          FLYWAY_URL: jdbc:postgresql://localhost:5432/foodprice
+          FLYWAY_USER: foodprice
+          FLYWAY_PASSWORD: foodprice_dev
+          WAIT_SECONDS: "90"
+          EXPECTED_MAX_VERSION: "17"
+          # Hotfix : scripts/flyway-v16-hotfix.sql (défaut script) — hors db/migration
+        run: ./scripts/flyway-bootstrap.sh
+
+      - name: Evidence Gate A + Gate B
+        env:
+          PGPASSWORD: foodprice_dev
+        run: |
+          set -euo pipefail
+          echo "== Gate A: flyway_schema_history V1–V17 =="
+          psql -h localhost -p 5432 -U foodprice -d foodprice -v ON_ERROR_STOP=1 -c "
+            WITH expected AS (
+              SELECT generate_series(1, 17)::text AS version
+            ),
+            applied AS (
+              SELECT version, bool_or(success) AS ok
+              FROM flyway_schema_history
+              WHERE version ~ '^[0-9]+$'
+                AND version::int BETWEEN 1 AND 17
+              GROUP BY version
+            )
+            SELECT
+              COUNT(*) FILTER (WHERE a.ok IS TRUE) AS ok_count,
+              COUNT(*) FILTER (WHERE a.ok IS DISTINCT FROM TRUE) AS missing_or_failed
+            FROM expected e
+            LEFT JOIN applied a ON a.version = e.version;
+          "
+          row="$(psql -h localhost -p 5432 -U foodprice -d foodprice -At -c "
+            WITH expected AS (
+              SELECT generate_series(1, 17)::text AS version
+            ),
+            applied AS (
+              SELECT version, bool_or(success) AS ok
+              FROM flyway_schema_history
+              WHERE version ~ '^[0-9]+$'
+                AND version::int BETWEEN 1 AND 17
+              GROUP BY version
+            )
+            SELECT
+              COUNT(*) FILTER (WHERE a.ok IS TRUE)::text || '|' ||
+              COUNT(*) FILTER (WHERE a.ok IS DISTINCT FROM TRUE)::text
+            FROM expected e
+            LEFT JOIN applied a ON a.version = e.version;
+          ")"
+          test "$row" = "17|0"
+
+          echo "== Gate B: schéma V17 =="
+          psql -h localhost -p 5432 -U foodprice -d foodprice -v ON_ERROR_STOP=1 -c "
+            SELECT
+              EXISTS (
+                SELECT 1 FROM information_schema.columns
+                WHERE table_name = 'price_entries' AND column_name = 'source'
+              ) AS price_entries_source,
+              EXISTS (
+                SELECT 1 FROM information_schema.tables
+                WHERE table_name = 'stock_shortage_reports'
+              ) AS stock_shortage_reports,
+              EXISTS (
+                SELECT 1 FROM information_schema.tables
+                WHERE table_name = 'partner_api_clients'
+              ) AS partner_api_clients;
+          "
+          v17="$(psql -h localhost -p 5432 -U foodprice -d foodprice -At -c "
+            SELECT CASE WHEN
+              EXISTS (SELECT 1 FROM information_schema.columns
+                      WHERE table_name = 'price_entries' AND column_name = 'source')
+              AND EXISTS (SELECT 1 FROM information_schema.tables
+                          WHERE table_name = 'stock_shortage_reports')
+              AND EXISTS (SELECT 1 FROM information_schema.tables
+                          WHERE table_name = 'partner_api_clients')
+            THEN 'yes' ELSE 'no' END;
+          ")"
+          test "$v17" = "yes"
+          echo "flyway-gate OK (A+B)"

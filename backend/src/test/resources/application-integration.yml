@@ -1,7 +1,7 @@
 # ============================================================
 # Fichier : backend/src/test/resources/application-integration.yml
-# Étape   : P3 – Contournement Flyway V16 (tests)
-# Rôle    : Profil integration — emplacement Flyway de test (pas de copie V1–V17)
+# Étape   : P3 / P5 – Profil integration (E2E différé)
+# Rôle    : Flyway de test volontairement hors V1–V17 ; smoke = FlywayBootstrapIT
 # Voir    : docs/FLYWAY.md
 # ============================================================
 spring:

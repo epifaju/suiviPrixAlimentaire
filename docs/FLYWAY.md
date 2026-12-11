@@ -152,8 +152,10 @@ Après rollback SQL : schéma = état post-V15. Historique Flyway : V1–V15 (+ 
 | V17 (Phase 2 : `source`, shortages, partners) | **Jamais appliquée** tant que V16 n’est pas soldée |
 | Seeds tendance V16 (Riz/Lait Bandim J-7…J-28) | Absents ; le point du jour Riz peut déjà exister via V11 |
 | Forecast (≥ 4 points) | Peut manquer d’historique sur Bandim jusqu’à hotfix / saisie réelle |
-| Tests Testcontainers (`IntegrationTest`) | Échoueraient s’ils rejouaient `classpath:db/migration` |
-| CI (`./mvnw test`) | Unitaires OK ; `IntegrationTest` désactivé (voir ci-dessous) |
+| Tests Testcontainers (`FlywayBootstrapIT`) | Smoke bootstrap (Docker + bash + psql) ; skip sinon — pas de copie V1–V17 |
+| CI job `backend` | Unitaires Mockito ; `FlywayBootstrapIT` skip (pas de `psql` installé) |
+| CI job `flyway-gate` | Preuve from-scratch obligatoire (Postgres service + bootstrap + gates A/B) |
+| `IntegrationTest` (E2E app) | Différé (profil `migration-test` volontairement vide) |
 
 ## Règles
 
@@ -261,16 +263,56 @@ Credentials Maven Flyway : `backend/pom.xml` (`flyway.url` → `localhost:5434`)
 
 ## Procédure — CI
 
-Workflow actuel : [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) exécute `./mvnw -B test` **sans** Postgres de service ni Testcontainers obligatoire pour le job.
+### Chemin actif — job `flyway-gate`
+
+Workflow : [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)
+
+| Job | Rôle |
+|-----|------|
+| `backend` | `./mvnw -B test` (JDK 21) — unitaires, **sans** Postgres de service |
+| `frontend` | `npm ci` / `npm test` / `npm run build` (Node 20) |
+| **`flyway-gate`** | Contrat P5 : bootstrap **from-scratch** V1–V17 sur Postgres 16 |
+
+Le job **`flyway-gate`** (parallèle aux unitaires) :
+
+1. Service GitHub Actions `postgres:16` (`POSTGRES_DB/USER/PASSWORD` = `foodprice` / `foodprice` / `foodprice_dev` — aligné defaults scripts, **aucun secret** repo)
+2. JDK 21 + `postgresql-client` + `chmod` / anti-CRLF sur `scripts/flyway-bootstrap.sh`
+3. Exécute **`./scripts/flyway-bootstrap.sh`** (pas un `flyway:migrate` nu)  
+   - Credentials : `DB_HOST=localhost`, `DB_PORT=5432`, `DB_NAME` / `DB_USER` / `DB_PASS` (defaults foodprice)  
+   - Flyway via `backend/mvnw` → `classpath:db/migration` uniquement  
+   - Hotfix : `scripts/flyway-v16-hotfix.sql` (**hors** `db/migration`)
+4. Evidence SQL explicite : **Gate A** (17 versions `success=true`) + **Gate B** (`price_entries.source`, `stock_shortage_reports`, `partner_api_clients`)
+5. `timeout-minutes: 15`
+
+Échec du bootstrap ou des gates → job rouge (merge bloqué si branch protection exige ce check).
+
+```bash
+# Équivalent local (Linux / Git Bash) — Postgres déjà up sur :5432
+DB_HOST=localhost DB_PORT=5432 \
+  DB_NAME=foodprice DB_USER=foodprice DB_PASS=foodprice_dev \
+  FLYWAY_URL=jdbc:postgresql://localhost:5432/foodprice \
+  ./scripts/flyway-bootstrap.sh
+```
+
+### Complémentarité `backend` vs `flyway-gate`
+
+| Job | Ce qu’il prouve | Ce qu’il ne fait pas |
+|-----|-----------------|----------------------|
+| **`backend`** | Logique métier (Mockito / MockMvc), compile, surefire | Pas de Postgres de service ; pas de bootstrap V1–V17 |
+| **`flyway-gate`** | Contrat P5 from-scratch : bootstrap + Gate A + Gate B | Pas les tests unitaires Java |
+
+Les deux jobs tournent **en parallèle**. Un merge sain exige les deux verts (branch protection).
+
+### Tests unitaires / IT (hors gate)
 
 | Test | Stratégie |
 |------|-----------|
 | `PriceForecastServiceTest` | Unitaire (Mockito), ≥ 4 points simulés — **pas de Flyway** |
 | Fixture SQL forecast | `backend/src/test/resources/sql/forecast-history-seed.sql` pour un futur IT `@Sql` |
-| `IntegrationTest` | Profil `integration` + `classpath:db/migration-test` (**sans** copie V1–V17) + **`@Disabled`** tant que V16 prod est cassée from-scratch |
+| **`FlywayBootstrapIT`** | Testcontainers Postgres 16 → `scripts/flyway-bootstrap.sh` → assert Gate A + B en JDBC. **Skip** si Docker / bash / psql absents (cas typique du job `backend` sans `postgresql-client`). Windows : Git Bash détecté automatiquement (`BASH_PATH` override possible). Preuve locale optionnelle ; **preuve CI merge = `flyway-gate`**. |
+| `IntegrationTest` | E2E app (login → saisie → validation → export) encore **`@Disabled`** : profil `integration` + `migration-test` sans V1–V17. Réactiver seulement avec un wiring bootstrap-then-Spring dédié, **sans** cloner les migrations prod. |
 
-**Gate CI Flyway** (quand un job Postgres + migrate sera ajouté) : exécuter `scripts/flyway-bootstrap.sh` (pas un `flyway:migrate` nu), puis la requête gate A. Ne pas activer un migrate from-scratch « brut » sur `classpath:db/migration` dans le gate merge.
-
+Ne pas activer un migrate from-scratch « brut » (`flyway:migrate` seul) dans le gate merge : toujours passer par `scripts/flyway-bootstrap.sh`.
 ---
 
 ## Profil test `integration` / `migration-test`
@@ -279,9 +321,10 @@ Fichiers :
 
 - `backend/src/test/resources/application-integration.yml` → `spring.flyway.locations=classpath:db/migration-test`
 - `backend/src/test/resources/db/migration-test/README.md` → **interdiction** de dupliquer V1–V17
-- `IntegrationTest` → `@ActiveProfiles("integration")` + `@Disabled` (réf. ce document)
+- `FlywayBootstrapIT` → smoke schéma actif (hors Spring context ; script bootstrap)
+- `IntegrationTest` → `@ActiveProfiles("integration")` + `@Disabled` (E2E app différé ; réf. ce document)
 
-Quand le bootstrap ops est industrialisé en CI, retirer `@Disabled` et brancher un jeu de migrations de test **volontairement** minimal (schéma de smoke), sans cloner tout le dossier prod.
+Le smoke schéma **n’utilise pas** `migration-test` : il exécute le même bootstrap que Compose / CI contre une base vide Testcontainers.
 
 ---
 
@@ -313,6 +356,8 @@ Fichier : `backend/src/test/resources/sql/forecast-history-seed.sql`
 | `scripts/smoke-flyway-bootstrap.md` | Smoke non destructif (gates + health) — preuve ops |
 | `docker-compose.yml` / `docker-compose.prod.yml` | `flyway-init` intégré + `depends_on` backend |
 | `docker-compose.flyway-init.yml` | Overlay de référence (optionnel) |
+| `.github/workflows/ci.yml` | Job **`flyway-gate`** (contrat P5) |
 | `backend/src/main/resources/db/migration/V16__*.sql` | **Immuable** — ne pas éditer |
 | `backend/src/test/resources/sql/forecast-history-seed.sql` | Seed forecast tests |
 | `backend/src/test/resources/db/migration-test/` | Emplacement Flyway profil `integration` (pas de copie V1–V17) |
+| `backend/src/test/java/com/foodprice/FlywayBootstrapIT.java` | Smoke schéma Testcontainers + bootstrap (skip sans Docker/bash/psql) |

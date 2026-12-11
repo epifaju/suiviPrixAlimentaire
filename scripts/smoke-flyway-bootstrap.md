@@ -35,6 +35,8 @@ Sur un volume **vide**, les logs doivent aussi montrer l’échec attendu V16 �
 
 ## 3. Gate A — historique V1–V17
 
+Même assert que le step CI **Evidence Gate A + Gate B** (`flyway-gate`).
+
 ```bash
 docker exec fpt-postgres psql -U foodprice -d foodprice -At -c "
 WITH expected AS (
@@ -48,12 +50,12 @@ applied AS (
   GROUP BY version
 )
 SELECT
-  COUNT(*) FILTER (WHERE a.ok IS TRUE) AS ok_count,
-  COUNT(*) FILTER (WHERE a.ok IS DISTINCT FROM TRUE) AS missing_or_failed
+  COUNT(*) FILTER (WHERE a.ok IS TRUE)::text || '|' ||
+  COUNT(*) FILTER (WHERE a.ok IS DISTINCT FROM TRUE)::text
 FROM expected e
 LEFT JOIN applied a ON a.version = e.version;
 "
-# attendu : 17|0
+# attendu (strict) : 17|0
 ```
 
 Détail :
@@ -79,9 +81,9 @@ SELECT CASE WHEN
               WHERE table_name = 'stock_shortage_reports')
   AND EXISTS (SELECT 1 FROM information_schema.tables
               WHERE table_name = 'partner_api_clients')
-THEN 'v17_schema_ok' ELSE 'v17_schema_FAIL' END;
+THEN 'yes' ELSE 'no' END;
 "
-# attendu : v17_schema_ok
+# attendu (strict, aligné CI) : yes
 ```
 
 ## 5. Santé HTTP (stack E2E)
@@ -117,7 +119,13 @@ docker compose logs flyway-init --tail 10
 
 ## IntégrationTest / CI
 
-`IntegrationTest` reste `@Disabled` : aucun chemin from-scratch fiable **sans** Docker Compose + hotfix hors classpath (`migration-test` volontairement vide). Réactiver seulement quand un job CI exécute `flyway-bootstrap` (ou un schéma de smoke minimal dédié), pas en copiant V1–V17.
+| Preuve | Où |
+|--------|-----|
+| From-scratch V1–V17 | Job CI **`flyway-gate`** + smoke local **`FlywayBootstrapIT`** (Docker + bash + psql) |
+| Unitaires Java | Job CI **`backend`** (`./mvnw test`) — `FlywayBootstrapIT` skip sans `psql` |
+| E2E app Spring | `IntegrationTest` encore `@Disabled` (profil `migration-test` vide) |
+
+Ne pas copier V1–V17 sous `migration-test`.
 
 ## Critères PASS
 
@@ -125,7 +133,7 @@ docker compose logs flyway-init --tail 10
 |-------|---------|
 | Service `flyway-init` | présent + `restart: "no"` + backend `service_completed_successfully` |
 | Exit code | `0` |
-| Gate A | `17\|0` |
-| Gate B | `v17_schema_ok` |
+| Gate A | `17\|0` (même SQL que CI `flyway-gate`) |
+| Gate B | `yes` (même SQL que CI `flyway-gate`) |
 | Health | `UP` |
 | Catalogue public | HTTP 200 + `success: true` |

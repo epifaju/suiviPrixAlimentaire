@@ -100,8 +100,15 @@ docker compose -f docker-compose.prod.yml --env-file .env.prod up -d
 
 ## 8. CI
 
-GitHub Actions (`.github/workflows/ci.yml`) : sur push/PR vers `main`, job **backend** (`./mvnw -B test`, JDK 21) et job **frontend** (`npm ci` / `npm test` / `npm run build`, Node 20). Aucun secret requis pour la CI.
+GitHub Actions (`.github/workflows/ci.yml`) : sur push/PR vers `main` —
 
+| Job | Contenu |
+|-----|---------|
+| **backend** | `./mvnw -B test` (JDK 21) |
+| **frontend** | `npm ci` / `npm test` / `npm run build` (Node 20) |
+| **flyway-gate** | Postgres 16 + `scripts/flyway-bootstrap.sh` (fresh V1–V17, hotfix hors classpath) |
+
+Aucun secret requis pour la CI (credentials gate = defaults `foodprice` / `foodprice_dev`). Détail : [FLYWAY.md § CI](./FLYWAY.md#procédure--ci).
 ## Dépannage
 
 | Symptôme | Action |
