@@ -16,6 +16,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -45,6 +46,7 @@ public class CityController {
     }
 
     @PostMapping("/api/v1/admin/cities")
+    @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Créer une ville", description = "Réservé aux administrateurs")
     public ResponseEntity<ApiResponse<CityResponse>> createCity(
             @Valid @RequestBody CityRequest request,
@@ -55,6 +57,7 @@ public class CityController {
     }
 
     @PutMapping("/api/v1/admin/cities/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Modifier une ville", description = "Réservé aux administrateurs")
     public ResponseEntity<ApiResponse<CityResponse>> updateCity(
             @PathVariable Long id,

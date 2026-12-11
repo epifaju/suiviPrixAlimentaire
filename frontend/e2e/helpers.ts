@@ -4,6 +4,8 @@ export const TEST_ACCOUNTS = {
   admin: { email: 'admin@foodprice.local', password: 'Password123!' },
   collector: { email: 'collector@foodprice.local', password: 'Password123!' },
   validator: { email: 'validator@foodprice.local', password: 'Password123!' },
+  /** Compte USER optionnel — à provisionner via register admin (pas en seed V9). */
+  user: { email: 'user-e2e@foodprice.local', password: 'Password123!' },
 } as const;
 
 export async function login(page: Page, email: string, password: string) {

@@ -21,6 +21,7 @@ import { UsersAdminPage } from '@/pages/admin/UsersAdminPage';
 import { ExportPage } from '@/pages/admin/ExportPage';
 import { AuditPage } from '@/pages/admin/AuditPage';
 import { RulesAdminPage } from '@/pages/admin/RulesAdminPage';
+import { StockShortagesAdminPage } from '@/pages/admin/StockShortagesAdminPage';
 import { ContributePage } from '@/pages/ContributePage';
 import { InstitutionalInsightsPage } from '@/pages/InstitutionalInsightsPage';
 
@@ -54,6 +55,7 @@ export default function Step10App() {
         <Route element={<ProtectedRoute minRole="VALIDATOR" />}>
           <Route element={<AdminLayoutStep10 />}>
             <Route path="/admin/validations" element={<ValidationPage />} />
+            <Route path="/admin/ruptures" element={<StockShortagesAdminPage />} />
           </Route>
         </Route>
 

@@ -22,7 +22,22 @@
     "comment": "Commentaire (optionnel)",
     "submit": "Signaler",
     "success": "Signalement enregistré.",
-    "active_title": "Ruptures signalées"
+    "active_title": "Ruptures signalées",
+    "admin_title": "Modération des ruptures",
+    "admin_subtitle": "Confirmez ou clôturez les signalements de rupture de stock.",
+    "status_reported": "Signalées",
+    "status_confirmed": "Confirmées",
+    "status_dismissed": "Rejetées",
+    "confirm": "Confirmer",
+    "dismiss": "Rejeter",
+    "confirm_success": "Rupture confirmée.",
+    "dismiss_success": "Signalement rejeté.",
+    "already_reviewed": "Ce signalement a déjà été traité.",
+    "action_error": "Impossible de traiter ce signalement.",
+    "load_error": "Impossible de charger les ruptures.",
+    "retry": "Réessayer",
+    "empty_title": "Aucune rupture",
+    "empty_description": "Aucun signalement pour ce filtre."
   },
   "forecast": {
     "title": "Prévision (14 jours)",

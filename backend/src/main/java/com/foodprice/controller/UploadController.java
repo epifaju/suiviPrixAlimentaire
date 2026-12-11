@@ -1,3 +1,8 @@
+// ============================================================
+// Fichier : backend/src/main/java/com/foodprice/controller/UploadController.java
+// Étape   : P0 – Sécurité uploads
+// Rôle    : Téléversement photos (JWT USER+)
+// ============================================================
 package com.foodprice.controller;
 
 import com.foodprice.common.ApiResponse;
@@ -7,6 +12,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestPart;
@@ -24,6 +30,7 @@ public class UploadController {
     private final FileStorageService fileStorageService;
 
     @PostMapping(value = "/price-photo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasAnyRole('USER', 'COLLECTOR', 'VALIDATOR', 'ANALYST', 'ADMIN')")
     @Operation(summary = "Téléverser une photo de preuve pour un relevé de prix")
     public ResponseEntity<ApiResponse<Map<String, String>>> uploadPricePhoto(
             @RequestPart("file") MultipartFile file

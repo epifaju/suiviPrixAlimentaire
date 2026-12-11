@@ -53,8 +53,9 @@ app:
     access-expiration: ${JWT_EXPIRATION:86400000}
     refresh-expiration: ${JWT_REFRESH_EXPIRATION:604800000}
   partner:
-    api-keys:
-      - ${PARTNER_API_KEY:fpt-pilot-partner-2026}
+    # Env-only : PARTNER_API_KEY ou APP_PARTNER_API_KEYS_0 / app.partner.api-keys[n]
+    # Aucune clé par défaut (pas de secret commité). Prod refuse le démarrage si vide.
+    api-keys: []
   upload:
     dir: ${UPLOAD_DIR:uploads}
     max-bytes: 5242880

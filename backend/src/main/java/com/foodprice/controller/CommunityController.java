@@ -12,6 +12,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -26,6 +27,7 @@ public class CommunityController {
     private final CommunityPriceService communityPriceService;
 
     @PostMapping("/prices")
+    @PreAuthorize("hasAnyRole('USER', 'COLLECTOR', 'VALIDATOR', 'ANALYST', 'ADMIN')")
     @Operation(summary = "Soumettre un prix communautaire", description = "Max 5 contributions / jour / utilisateur")
     public ResponseEntity<ApiResponse<PriceEntryResponse>> submitPrice(
             @Valid @RequestBody PriceEntryRequest request,

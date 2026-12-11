@@ -21,7 +21,7 @@ test.describe('PRD gaps – UI', () => {
     await page.getByRole('button', { name: /connexion|entrar|login/i }).click();
     await page.waitForURL(/\/(admin|accueil|produits)/);
 
-    await page.goto(`${base}/admin/validation`);
+    await page.goto(`${base}/admin/validations`);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.getByRole('button', { name: /collecteur|coletor/i })).toBeVisible();
     await expect(page.getByRole('button', { name: /communauté|comunidade/i })).toBeVisible();

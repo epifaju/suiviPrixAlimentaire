@@ -1,3 +1,8 @@
+// ============================================================
+// Fichier : backend/src/main/java/com/foodprice/controller/StockShortageController.java
+// Étape   : P0 – Shortages confirm
+// Rôle    : API signalements de rupture (list / report / confirm / dismiss)
+// ============================================================
 package com.foodprice.controller;
 
 import com.foodprice.common.ApiResponse;
@@ -8,6 +13,7 @@ import com.foodprice.service.StockShortageService;
 import com.foodprice.util.SecurityUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -33,7 +39,8 @@ public class StockShortageController {
     private final StockShortageService stockShortageService;
 
     @GetMapping
-    @Operation(summary = "Lister les ruptures signalées")
+    @Operation(summary = "Lister les ruptures signalées",
+            description = "Réponse List (non paginée) pour compatibilité frontend Phase 2")
     public ResponseEntity<ApiResponse<List<StockShortageResponse>>> list(
             @RequestParam(required = false) Long marketId,
             @RequestParam(required = false) Long cityId,
@@ -43,6 +50,7 @@ public class StockShortageController {
     }
 
     @PostMapping
+    @PreAuthorize("hasAnyRole('USER', 'COLLECTOR', 'VALIDATOR', 'ANALYST', 'ADMIN')")
     @Operation(summary = "Signaler une rupture")
     public ResponseEntity<ApiResponse<StockShortageResponse>> report(
             @Valid @RequestBody StockShortageRequest request
@@ -54,10 +62,43 @@ public class StockShortageController {
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.ok(response));
     }
 
+    @PatchMapping("/{id}/confirm")
+    @PreAuthorize("hasAnyRole('VALIDATOR', 'ADMIN')")
+    @Operation(summary = "Confirmer un signalement de rupture")
+    public ResponseEntity<ApiResponse<StockShortageResponse>> confirm(
+            @PathVariable Long id,
+            HttpServletRequest httpRequest
+    ) {
+        return ResponseEntity.ok(ApiResponse.ok(
+                stockShortageService.confirm(
+                        id,
+                        SecurityUtils.getCurrentUserId(),
+                        resolveClientIp(httpRequest)
+                )
+        ));
+    }
+
     @PatchMapping("/{id}/dismiss")
     @PreAuthorize("hasAnyRole('VALIDATOR', 'ADMIN')")
     @Operation(summary = "Clôturer un signalement")
-    public ResponseEntity<ApiResponse<StockShortageResponse>> dismiss(@PathVariable Long id) {
-        return ResponseEntity.ok(ApiResponse.ok(stockShortageService.dismiss(id)));
+    public ResponseEntity<ApiResponse<StockShortageResponse>> dismiss(
+            @PathVariable Long id,
+            HttpServletRequest httpRequest
+    ) {
+        return ResponseEntity.ok(ApiResponse.ok(
+                stockShortageService.dismiss(
+                        id,
+                        SecurityUtils.getCurrentUserId(),
+                        resolveClientIp(httpRequest)
+                )
+        ));
+    }
+
+    private String resolveClientIp(HttpServletRequest request) {
+        String forwarded = request.getHeader("X-Forwarded-For");
+        if (forwarded != null && !forwarded.isBlank()) {
+            return forwarded.split(",")[0].trim();
+        }
+        return request.getRemoteAddr();
     }
 }

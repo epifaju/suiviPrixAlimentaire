@@ -1,4 +1,5 @@
 import {
+  AlertTriangle,
   BarChart3,
   ClipboardList,
   Download,
@@ -17,6 +18,7 @@ import clsx from 'clsx';
 const links: { to: string; icon: typeof BarChart3; labelKey: string; ns?: string; minRole: UserRole }[] = [
   { to: '/admin/dashboard', icon: BarChart3, labelKey: 'nav.dashboard', minRole: 'ANALYST' },
   { to: '/admin/validations', icon: ClipboardList, labelKey: 'nav.validations', minRole: 'VALIDATOR' },
+  { to: '/admin/ruptures', icon: AlertTriangle, labelKey: 'nav.stock_shortages', minRole: 'VALIDATOR' },
   { to: '/admin/produits', icon: Package, labelKey: 'nav.admin_products', minRole: 'ADMIN' },
   { to: '/admin/marches', icon: MapPin, labelKey: 'nav.admin_markets', minRole: 'ADMIN' },
   { to: '/admin/utilisateurs', icon: Users, labelKey: 'nav.admin_users', minRole: 'ADMIN' },

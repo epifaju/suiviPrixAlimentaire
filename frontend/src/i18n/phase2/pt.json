@@ -22,7 +22,22 @@
     "comment": "Comentário (opcional)",
     "submit": "Reportar",
     "success": "Reporte registado.",
-    "active_title": "Ruturas reportadas"
+    "active_title": "Ruturas reportadas",
+    "admin_title": "Moderação de ruturas",
+    "admin_subtitle": "Confirme ou encerre os reportes de rutura de stock.",
+    "status_reported": "Reportadas",
+    "status_confirmed": "Confirmadas",
+    "status_dismissed": "Rejeitadas",
+    "confirm": "Confirmar",
+    "dismiss": "Rejeitar",
+    "confirm_success": "Rutura confirmada.",
+    "dismiss_success": "Reporte rejeitado.",
+    "already_reviewed": "Este reporte já foi tratado.",
+    "action_error": "Não foi possível tratar este reporte.",
+    "load_error": "Não foi possível carregar as ruturas.",
+    "retry": "Tentar novamente",
+    "empty_title": "Nenhuma rutura",
+    "empty_description": "Nenhum reporte para este filtro."
   },
   "forecast": {
     "title": "Previsão (14 dias)",

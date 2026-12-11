@@ -1,3 +1,8 @@
+// ============================================================
+// Fichier : backend/src/main/java/com/foodprice/security/PartnerApiKeyFilter.java
+// Étape   : P0 – Sécurité partenaire
+// Rôle    : Authentification X-API-Key (comparaison temps-constant)
+// ============================================================
 package com.foodprice.security;
 
 import com.foodprice.config.PartnerApiProperties;
@@ -14,6 +19,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.List;
 
 @Component
@@ -43,8 +50,7 @@ public class PartnerApiKeyFilter extends OncePerRequestFilter {
             return;
         }
 
-        boolean valid = partnerApiProperties.getApiKeys().stream().anyMatch(k -> k.equals(key.trim()));
-        if (!valid) {
+        if (!matchesAnyConfiguredKey(key.trim())) {
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             response.setContentType("application/json");
             response.getWriter().write("{\"success\":false,\"message\":\"Invalid API key\",\"code\":\"PARTNER_UNAUTHORIZED\"}");
@@ -58,5 +64,25 @@ public class PartnerApiKeyFilter extends OncePerRequestFilter {
         );
         SecurityContextHolder.getContext().setAuthentication(auth);
         filterChain.doFilter(request, response);
+    }
+
+    /**
+     * Compare against every configured key without short-circuiting on a match,
+     * using {@link MessageDigest#isEqual} for constant-time byte comparison.
+     */
+    private boolean matchesAnyConfiguredKey(String provided) {
+        byte[] providedBytes = provided.getBytes(StandardCharsets.UTF_8);
+        boolean matched = false;
+        for (String configured : partnerApiProperties.getApiKeys()) {
+            if (configured == null || configured.isBlank()) {
+                continue;
+            }
+            byte[] candidate = configured.getBytes(StandardCharsets.UTF_8);
+            if (providedBytes.length == candidate.length
+                    && MessageDigest.isEqual(providedBytes, candidate)) {
+                matched = true;
+            }
+        }
+        return matched;
     }
 }

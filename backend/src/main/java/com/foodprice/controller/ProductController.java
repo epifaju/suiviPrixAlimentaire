@@ -21,6 +21,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -70,6 +71,7 @@ public class ProductController {
     }
 
     @PostMapping("/api/v1/admin/products")
+    @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Créer un produit", description = "Réservé aux administrateurs")
     public ResponseEntity<ApiResponse<ProductResponse>> createProduct(
             @Valid @RequestBody ProductRequest request,
@@ -80,6 +82,7 @@ public class ProductController {
     }
 
     @PutMapping("/api/v1/admin/products/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Modifier un produit", description = "Réservé aux administrateurs")
     public ResponseEntity<ApiResponse<ProductResponse>> updateProduct(
             @PathVariable Long id,
@@ -92,6 +95,7 @@ public class ProductController {
     }
 
     @DeleteMapping("/api/v1/admin/products/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Désactiver un produit", description = "Soft delete – administrateurs uniquement")
     public ResponseEntity<ApiResponse<Void>> deactivateProduct(
             @PathVariable Long id,
