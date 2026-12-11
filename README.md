@@ -56,6 +56,7 @@ cd frontend && npm install && npm run dev
 | `DB_PASS` | Mot de passe PostgreSQL | *(secret)* |
 | `JWT_SECRET` | Clé HMAC JWT (≥ 32 car.) | *(secret)* |
 | `JWT_EXPIRATION` | Durée access token (ms) | `86400000` |
+| `PARTNER_API_KEY` | Clé API partenaire (**env-only** ; table `partner_api_clients` non branchée) | *(secret)* |
 | `VITE_API_BASE_URL` | URL API frontend (build) | vide = même origine |
 
 ## Comptes de test (`V9__test_data.sql`)
@@ -75,6 +76,8 @@ cd backend && ./mvnw test
 cd frontend && npm test   # Vitest + couverture ≥ 70 % (lib, store, pwa, chartUtils, UI de base)
 ```
 
+**CI** : GitHub Actions (`.github/workflows/ci.yml`) exécute les mêmes tests backend/frontend sur push/PR — voir [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#8-ci).
+
 ### Tests E2E (Playwright)
 
 Prérequis : stack Docker démarrée (`docker compose up -d`).
@@ -93,8 +96,9 @@ E2E_BASE_URL=http://localhost:15174 npm run test:e2e
 | **P1** — Règles admin | Fait | `/admin/regles` (CRUD sur `/api/v1/admin/rules`) |
 | **P2** — Pilote GNB | Fait | `docs/PILOT.md`, migration `V16__pilot_guinea_bissau_enrichment.sql` |
 | **P3** — E2E Playwright | Fait | `frontend/e2e/*.spec.ts` |
-| **Phase 2** | En place | [docs/PHASE2.md](docs/PHASE2.md) — contribution, ruptures, prévisions, observatoire + heatmap, API partenaire |
-| **Phase 3** | À planifier | SMS/USSD, Capacitor natif, partenariats institutionnels (PRD §11) |
+| **Phase 2** | En place | [docs/PHASE2.md](docs/PHASE2.md) — contribution, ruptures, prévisions, observatoire + heatmap, API partenaire (env-only) |
+| **P4** | Scaffold | [docs/MOBILE.md](docs/MOBILE.md) — Capacitor minimal (sans stores) ; [docs/OUT_OF_SCOPE.md](docs/OUT_OF_SCOPE.md) — SMS/USSD hors scope |
+| **Phase 3** | À planifier | SMS/USSD (hors scope actuel), plateformes natives locales, partenariats institutionnels (PRD §11) |
 
 ## Critères MVP (étape 11)
 
@@ -116,7 +120,7 @@ E2E_BASE_URL=http://localhost:15174 npm run test:e2e
 ```
 backend/          API Spring Boot, Flyway, tests JUnit
 frontend/         SPA React, PWA, Vitest
-docs/             API.md, DEPLOYMENT.md
+docs/             API, déploiement, pilote, Phase 2, mobile, hors-scope
 docker-compose.yml        Développement
 docker-compose.prod.yml   Production
 ```
@@ -126,6 +130,9 @@ docker-compose.prod.yml   Production
 - [Référence API](docs/API.md)
 - [Guide de déploiement VPS](docs/DEPLOYMENT.md)
 - [Guide pilote Guinée-Bissau](docs/PILOT.md)
+- [Phase 2](docs/PHASE2.md) — communauté, ruptures, API partenaire env-only
+- [Mobile / Capacitor](docs/MOBILE.md) — scaffold PWA + Capacitor (pas de stores)
+- [Hors scope](docs/OUT_OF_SCOPE.md) — SMS/USSD, stores, `partner_api_clients` non branchée
 
 ## Contribution
 

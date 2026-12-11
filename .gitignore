@@ -37,7 +37,7 @@ frontend/coverage/
 **/application-local.yml
 **/application-local.properties
 
-# Capacitor / PWA (futur)
+# Capacitor — plateformes natives générées localement (voir docs/MOBILE.md)
 frontend/android/
 frontend/ios/
 frontend/.capacitor/
