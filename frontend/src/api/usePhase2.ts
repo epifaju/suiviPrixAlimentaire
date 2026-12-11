@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiClient, unwrapApi } from '@/lib/apiClient';
-import type { ApiResponse } from '@/types/common';
+import type { ApiResponse, PageResponse } from '@/types/common';
 import type { PriceEntryRequest, PriceEntryResponse } from '@/types/price';
 import type {
   PriceForecastResponse,
@@ -45,15 +45,24 @@ export function usePriceForecast(productId?: number, marketId?: number, horizonD
   });
 }
 
-export function useStockShortages(marketId?: number, cityId?: number) {
+export function useStockShortages(
+  marketId?: number,
+  cityId?: number,
+  page = 0,
+  size = 20,
+) {
   return useQuery({
-    queryKey: ['stock-shortages', { marketId, cityId }],
+    queryKey: ['stock-shortages', { marketId, cityId, page, size }],
     queryFn: () =>
       unwrapApi(
-        apiClient.get<ApiResponse<StockShortageResponse[]>>('/api/v1/stock-shortages', {
-          params: { marketId, cityId, status: 'REPORTED' },
-        }),
+        apiClient.get<ApiResponse<PageResponse<StockShortageResponse>>>(
+          '/api/v1/stock-shortages',
+          {
+            params: { marketId, cityId, status: 'REPORTED', page, size },
+          },
+        ),
       ),
+    staleTime: 5 * 60 * 1000,
   });
 }
 

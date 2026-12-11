@@ -5,7 +5,8 @@
   },
   "dashboard": {
     "top_alerts": "Top 5 produits en alerte",
-    "refresh_hint": "Rafraîchissement automatique toutes les 5 minutes"
+    "refresh_hint": "Rafraîchissement automatique toutes les 5 minutes",
+    "pilot_hint": "Quatre indicateurs pilote (seuils PILOT §6)"
   },
   "products": {
     "title": "Gestion des produits",
@@ -121,5 +122,35 @@
   },
   "nav": {
     "export": "Exports"
+  },
+  "assignments": {
+    "title": "Assignations collecteurs",
+    "subtitle": "Associer un collecteur à un marché pour une période donnée.",
+    "new": "Nouvelle assignation",
+    "edit": "Modifier l'assignation",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "deactivate": "Désactiver",
+    "collector": "Collecteur",
+    "market": "Marché",
+    "start_date": "Date de début",
+    "end_date": "Date de fin (optionnel)",
+    "open_ended": "Sans date de fin",
+    "filter_collector": "Collecteur",
+    "filter_market": "Marché",
+    "filter_status": "Statut",
+    "all_collectors": "Tous les collecteurs",
+    "all_markets": "Tous les marchés",
+    "status_all": "Tous",
+    "status_active": "Actif",
+    "status_inactive": "Inactif",
+    "empty_title": "Aucune assignation",
+    "empty_description": "Créez une assignation ou modifiez les filtres.",
+    "load_error": "Impossible de charger les assignations.",
+    "retry": "Réessayer",
+    "create_success": "Assignation créée",
+    "update_success": "Assignation mise à jour",
+    "deactivate_success": "Assignation désactivée",
+    "save_error": "Échec de l'enregistrement"
   }
 }

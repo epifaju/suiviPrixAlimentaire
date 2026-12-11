@@ -6,6 +6,7 @@ import com.foodprice.dto.price.MarketRefDto;
 import com.foodprice.dto.price.ProductRefDto;
 import com.foodprice.entity.Market;
 import com.foodprice.entity.Product;
+import com.foodprice.exception.BusinessException;
 import com.foodprice.exception.ResourceNotFoundException;
 import com.foodprice.repository.MarketRepository;
 import com.foodprice.repository.PriceConsultationRepository;
@@ -52,8 +53,10 @@ public class PriceForecastService {
         List<PriceHistoryProjection> history = consultationRepository.findPriceHistory(productId, marketId, from, to);
 
         if (history.size() < MIN_POINTS) {
-            throw new IllegalArgumentException(
-                    "Insufficient history for forecast (need at least " + MIN_POINTS + " daily points)");
+            throw new BusinessException(
+                    "Insufficient history for forecast (need at least " + MIN_POINTS + " daily points)",
+                    "FORECAST_INSUFFICIENT_HISTORY"
+            );
         }
 
         List<BigDecimal> series = history.stream()

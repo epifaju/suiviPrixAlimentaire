@@ -17,6 +17,14 @@ export interface RegisterRequest {
   phone?: string;
 }
 
+/** Inscription publique — rôle forcé USER côté backend */
+export interface SignupRequest {
+  email: string;
+  password: string;
+  fullName: string;
+  phone?: string;
+}
+
 export interface UserSummaryDto {
   id: number;
   email: string;

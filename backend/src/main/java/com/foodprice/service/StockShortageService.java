@@ -65,9 +65,8 @@ public class StockShortageService {
     }
 
     /**
-     * Liste non paginée conservée pour compatibilité frontend Phase 2
-     * ({@code ApiResponse<StockShortageResponse[]>} dans usePhase2).
-     * Pagination PageResponse à brancher avec l'agent frontend.
+     * Liste non paginée pour partenaire / insights.
+     * La liste publique paginée est dans {@link StockShortageQueryService}.
      */
     @Transactional(readOnly = true)
     public List<StockShortageResponse> list(Long marketId, Long cityId, ShortageStatus status) {

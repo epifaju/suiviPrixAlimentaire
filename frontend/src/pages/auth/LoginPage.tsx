@@ -54,7 +54,13 @@ export function LoginPage() {
             {t('auth.login')}
           </Button>
         </form>
-        <p className="mt-4 text-center text-sm">
+        <p className="mt-4 text-center text-sm text-slate-600">
+          {t('auth.no_account')}{' '}
+          <Link to="/inscription" className="text-secondary underline">
+            {t('auth.register')}
+          </Link>
+        </p>
+        <p className="mt-2 text-center text-sm">
           <Link to="/" className="text-secondary underline">
             {t('nav.home')}
           </Link>

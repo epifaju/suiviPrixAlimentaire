@@ -10,6 +10,7 @@ import { MarketDetailPage } from '@/pages/MarketDetailPage';
 import { BasketPage } from '@/pages/BasketPage';
 import { ForbiddenPage } from '@/pages/ForbiddenPage';
 import { LoginPage } from '@/pages/auth/LoginPage';
+import { SignupPage } from '@/pages/auth/SignupPage';
 import { ProfilePage } from '@/pages/auth/ProfilePage';
 import { AlertsPage } from '@/pages/auth/AlertsPage';
 import { CollectorEntryPageStep11 } from '@/pages/collector/CollectorEntryPageStep11';
@@ -18,6 +19,7 @@ import { ValidationPage } from '@/pages/admin/ValidationPage';
 import { ProductsAdminPage } from '@/pages/admin/ProductsAdminPage';
 import { MarketsAdminPage } from '@/pages/admin/MarketsAdminPage';
 import { UsersAdminPage } from '@/pages/admin/UsersAdminPage';
+import { AssignmentsAdminPage } from '@/pages/admin/AssignmentsAdminPage';
 import { ExportPage } from '@/pages/admin/ExportPage';
 import { AuditPage } from '@/pages/admin/AuditPage';
 import { RulesAdminPage } from '@/pages/admin/RulesAdminPage';
@@ -38,6 +40,7 @@ export default function Step10App() {
         <Route path="/observatoire" element={<InstitutionalInsightsPage />} />
         <Route path="/contribuer" element={<ContributePage />} />
         <Route path="/connexion" element={<LoginPage />} />
+        <Route path="/inscription" element={<SignupPage />} />
         <Route path="/403" element={<ForbiddenPage />} />
 
         <Route element={<ProtectedRoute minRole="USER" />}>
@@ -72,6 +75,7 @@ export default function Step10App() {
             <Route path="/admin/produits" element={<ProductsAdminPage />} />
             <Route path="/admin/marches" element={<MarketsAdminPage />} />
             <Route path="/admin/utilisateurs" element={<UsersAdminPage />} />
+            <Route path="/admin/assignations" element={<AssignmentsAdminPage />} />
             <Route path="/admin/regles" element={<RulesAdminPage />} />
             <Route path="/admin/audit" element={<AuditPage />} />
           </Route>

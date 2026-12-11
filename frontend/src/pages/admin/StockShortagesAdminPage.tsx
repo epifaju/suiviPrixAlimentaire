@@ -1,7 +1,7 @@
 // ============================================================
 // Fichier : frontend/src/pages/admin/StockShortagesAdminPage.tsx
-// Étape : P0 – Modération ruptures de stock
-// Rôle : Liste + confirm / dismiss des signalements (VALIDATOR+)
+// Étape : P0/P1 – Modération ruptures (PageResponse)
+// Rôle : Liste paginée + confirm / dismiss (VALIDATOR+)
 // ============================================================
 
 import { useState } from 'react';
@@ -15,6 +15,7 @@ import {
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { Pagination } from '@/components/ui/Pagination';
 import { Spinner } from '@/components/ui/Spinner';
 import { useToast } from '@/components/ui/Toast';
 import { formatDate, localeForLanguage } from '@/lib/format';
@@ -22,13 +23,15 @@ import type { ShortageStatus, StockShortageResponse } from '@/types/phase2';
 import clsx from 'clsx';
 
 const STATUS_FILTERS: ShortageStatus[] = ['REPORTED', 'CONFIRMED', 'DISMISSED'];
+const PAGE_SIZE = 20;
 
 export function StockShortagesAdminPage() {
   const { t, i18n } = useTranslation('phase2');
   const toast = useToast();
   const [status, setStatus] = useState<ShortageStatus>('REPORTED');
+  const [page, setPage] = useState(0);
 
-  const list = useAdminStockShortages(status);
+  const list = useAdminStockShortages(status, page, PAGE_SIZE);
   const confirmMut = useConfirmStockShortage();
   const dismissMut = useDismissStockShortage();
 
@@ -81,7 +84,9 @@ export function StockShortagesAdminPage() {
     );
   }
 
-  const items = list.data ?? [];
+  const items = list.data?.content ?? [];
+  const total = list.data?.total ?? 0;
+  const totalPages = list.data?.totalPages ?? 0;
 
   return (
     <>
@@ -94,7 +99,10 @@ export function StockShortagesAdminPage() {
             key={value}
             size="sm"
             variant={status === value ? 'primary' : 'secondary'}
-            onClick={() => setStatus(value)}
+            onClick={() => {
+              setStatus(value);
+              setPage(0);
+            }}
           >
             {t(`shortage.status_${value.toLowerCase()}`)}
           </Button>
@@ -107,21 +115,29 @@ export function StockShortagesAdminPage() {
           description={t('shortage.empty_description')}
         />
       ) : (
-        <ul className="grid gap-4">
-          {items.map((item) => (
-            <li key={item.id}>
-              <ShortageCard
-                item={item}
-                locale={locale}
-                canModerate={item.status === 'REPORTED'}
-                busy={busyId === item.id}
-                onConfirm={() => handleConfirm(item.id)}
-                onDismiss={() => handleDismiss(item.id)}
-                t={t}
-              />
-            </li>
-          ))}
-        </ul>
+        <>
+          <ul className="mb-6 grid gap-4">
+            {items.map((item) => (
+              <li key={item.id}>
+                <ShortageCard
+                  item={item}
+                  locale={locale}
+                  canModerate={item.status === 'REPORTED'}
+                  busy={busyId === item.id}
+                  onConfirm={() => handleConfirm(item.id)}
+                  onDismiss={() => handleDismiss(item.id)}
+                  t={t}
+                />
+              </li>
+            ))}
+          </ul>
+          <Pagination
+            page={page}
+            totalPages={totalPages}
+            total={total}
+            onPageChange={setPage}
+          />
+        </>
       )}
     </>
   );
@@ -156,7 +172,10 @@ function ShortageCard({
         {item.comment ? ` — ${item.comment}` : ''}
       </p>
       <div className="mt-2">
-        <ShortageStatusBadge status={item.status} label={t(`shortage.status_${item.status.toLowerCase()}`)} />
+        <ShortageStatusBadge
+          status={item.status}
+          label={t(`shortage.status_${item.status.toLowerCase()}`)}
+        />
       </div>
       {canModerate && (
         <div className="mt-4 flex flex-wrap gap-2">

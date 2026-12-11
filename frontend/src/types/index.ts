@@ -6,3 +6,4 @@ export * from './price';
 export * from './user';
 export * from './basket';
 export * from './alert';
+export * from './assignment';

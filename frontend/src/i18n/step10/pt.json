@@ -5,7 +5,8 @@
   },
   "dashboard": {
     "top_alerts": "Top 5 produtos em alerta",
-    "refresh_hint": "Atualização automática a cada 5 minutos"
+    "refresh_hint": "Atualização automática a cada 5 minutos",
+    "pilot_hint": "Quatro indicadores do piloto (limites PILOT §6)"
   },
   "products": {
     "title": "Gestão de produtos",
@@ -121,5 +122,35 @@
   },
   "nav": {
     "export": "Exportações"
+  },
+  "assignments": {
+    "title": "Atribuições de recolhedores",
+    "subtitle": "Associar um recolhedor a um mercado por um período.",
+    "new": "Nova atribuição",
+    "edit": "Editar atribuição",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "deactivate": "Desativar",
+    "collector": "Recolhedor",
+    "market": "Mercado",
+    "start_date": "Data de início",
+    "end_date": "Data de fim (opcional)",
+    "open_ended": "Sem data de fim",
+    "filter_collector": "Recolhedor",
+    "filter_market": "Mercado",
+    "filter_status": "Estado",
+    "all_collectors": "Todos os recolhedores",
+    "all_markets": "Todos os mercados",
+    "status_all": "Todos",
+    "status_active": "Ativo",
+    "status_inactive": "Inativo",
+    "empty_title": "Nenhuma atribuição",
+    "empty_description": "Crie uma atribuição ou altere os filtros.",
+    "load_error": "Não foi possível carregar as atribuições.",
+    "retry": "Tentar novamente",
+    "create_success": "Atribuição criada",
+    "update_success": "Atribuição atualizada",
+    "deactivate_success": "Atribuição desativada",
+    "save_error": "Falha ao guardar"
   }
 }

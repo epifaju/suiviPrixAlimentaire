@@ -6,6 +6,7 @@ import {
   MapPin,
   Package,
   Shield,
+  UserCheck,
   Users,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -22,12 +23,12 @@ const links: { to: string; icon: typeof BarChart3; labelKey: string; ns?: string
   { to: '/admin/produits', icon: Package, labelKey: 'nav.admin_products', minRole: 'ADMIN' },
   { to: '/admin/marches', icon: MapPin, labelKey: 'nav.admin_markets', minRole: 'ADMIN' },
   { to: '/admin/utilisateurs', icon: Users, labelKey: 'nav.admin_users', minRole: 'ADMIN' },
+  { to: '/admin/assignations', icon: UserCheck, labelKey: 'nav.admin_assignments', minRole: 'ADMIN' },
   { to: '/admin/export', icon: Download, labelKey: 'nav.export', ns: 'step10', minRole: 'ANALYST' },
   { to: '/admin/regles', icon: Shield, labelKey: 'nav.admin_rules', minRole: 'ADMIN' },
   { to: '/admin/audit', icon: Shield, labelKey: 'nav.admin_audit', minRole: 'ADMIN' },
   { to: '/collecteur/saisie', icon: ClipboardList, labelKey: 'nav.collector_entry', minRole: 'COLLECTOR' },
 ];
-
 export function SidebarStep10() {
   const { t } = useTranslation(['translation', 'step10']);
   const user = useAuthStore((s) => s.user);

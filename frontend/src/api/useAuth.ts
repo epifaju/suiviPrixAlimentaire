@@ -1,13 +1,20 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiClient, unwrapApi } from '@/lib/apiClient';
 import { useAuthStore } from '@/store/authStore';
-import type { AuthResponse, LoginRequest, UserSummaryDto } from '@/types/auth';
+import type { AuthResponse, LoginRequest, SignupRequest, UserSummaryDto } from '@/types/auth';
 import type { ApiResponse } from '@/types/common';
 
 export function useLogin() {
   const login = useAuthStore((s) => s.login);
   return useMutation({
     mutationFn: (credentials: LoginRequest) => login(credentials),
+  });
+}
+
+export function useSignup() {
+  return useMutation({
+    mutationFn: (body: SignupRequest) =>
+      unwrapApi(apiClient.post<ApiResponse<UserSummaryDto>>('/api/v1/auth/signup', body)),
   });
 }
 

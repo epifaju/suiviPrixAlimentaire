@@ -1,7 +1,7 @@
 // ============================================================
 // Fichier : backend/src/main/java/com/foodprice/config/RateLimitConfig.java
-// Étape   : 3 – Auth & Sécurité
-// Rôle    : Rate limiting Bucket4j sur /api/v1/**
+// Étape   : 3 – Auth & Sécurité / P1 signup
+// Rôle    : Rate limiting Bucket4j sur /api/v1/** (login 30/min, signup 10/min)
 // ============================================================
 package com.foodprice.config;
 
@@ -30,6 +30,7 @@ public class RateLimitConfig {
 
     private static final String API_PREFIX = "/api/v1/";
     private static final String LOGIN_PATH = "/api/v1/auth/login";
+    private static final String SIGNUP_PATH = "/api/v1/auth/signup";
 
     @Bean
     public FilterRegistrationBean<RateLimitFilter> rateLimitFilterRegistration() {
@@ -44,6 +45,7 @@ public class RateLimitConfig {
 
         private final Map<String, Bucket> publicBuckets = new ConcurrentHashMap<>();
         private final Map<String, Bucket> loginBuckets = new ConcurrentHashMap<>();
+        private final Map<String, Bucket> signupBuckets = new ConcurrentHashMap<>();
 
         private final Bandwidth publicBandwidth = Bandwidth.builder()
                 .capacity(100)
@@ -53,6 +55,11 @@ public class RateLimitConfig {
         private final Bandwidth loginBandwidth = Bandwidth.builder()
                 .capacity(30)
                 .refillGreedy(30, Duration.ofMinutes(1))
+                .build();
+
+        private final Bandwidth signupBandwidth = Bandwidth.builder()
+                .capacity(10)
+                .refillGreedy(10, Duration.ofMinutes(1))
                 .build();
 
         @Override
@@ -68,12 +75,20 @@ public class RateLimitConfig {
                 FilterChain filterChain
         ) throws ServletException, IOException {
             String clientKey = resolveClientKey(request);
-            boolean isLogin = "POST".equalsIgnoreCase(request.getMethod())
-                    && LOGIN_PATH.equals(request.getRequestURI());
+            boolean isPost = "POST".equalsIgnoreCase(request.getMethod());
+            String path = request.getRequestURI();
 
-            Bucket bucket = isLogin
-                    ? loginBuckets.computeIfAbsent(clientKey, key -> Bucket.builder().addLimit(loginBandwidth).build())
-                    : publicBuckets.computeIfAbsent(clientKey, key -> Bucket.builder().addLimit(publicBandwidth).build());
+            Bucket bucket;
+            if (isPost && LOGIN_PATH.equals(path)) {
+                bucket = loginBuckets.computeIfAbsent(
+                        clientKey, key -> Bucket.builder().addLimit(loginBandwidth).build());
+            } else if (isPost && SIGNUP_PATH.equals(path)) {
+                bucket = signupBuckets.computeIfAbsent(
+                        clientKey, key -> Bucket.builder().addLimit(signupBandwidth).build());
+            } else {
+                bucket = publicBuckets.computeIfAbsent(
+                        clientKey, key -> Bucket.builder().addLimit(publicBandwidth).build());
+            }
 
             ConsumptionProbe probe = bucket.tryConsumeAndReturnRemaining(1);
             if (!probe.isConsumed()) {

@@ -1,3 +1,9 @@
+// ============================================================
+// Fichier : frontend/src/pages/PriceComparisonPage.tsx
+// Étape : P1 – Tri confiance / fraîcheur + badges
+// Rôle : Comparaison multi-marchés d'un produit
+// ============================================================
+
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -6,6 +12,8 @@ import { usePriceComparison } from '@/api/usePrices';
 import { useSelectedCity } from '@/hooks/useSelectedCity';
 import { MarketTrendInline, PriceComparisonChart } from '@/components/charts';
 import { Layout } from '@/components/layout/Layout';
+import { ConfidenceLevelBadge } from '@/components/prices/ConfidenceLevelBadge';
+import { FreshnessBadge } from '@/components/prices/FreshnessBadge';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -14,8 +22,11 @@ import { Spinner } from '@/components/ui/Spinner';
 import { formatPrice } from '@/lib/format';
 import { localizedProductName } from '@/lib/productLabels';
 import type { MarketPriceDto } from '@/types/price';
+import { hoursSince } from '@/utils/priceQuality';
 
-type SortMode = 'price' | 'distance';
+type SortMode = 'price' | 'distance' | 'confidence' | 'freshness';
+
+const SORT_MODES: SortMode[] = ['price', 'distance', 'confidence', 'freshness'];
 
 export function PriceComparisonPage() {
   const { t, i18n } = useTranslation();
@@ -45,10 +56,17 @@ export function PriceComparisonPage() {
 
   const markets = useMemo(() => {
     const list = [...(data?.markets ?? [])];
-    if (sort === 'distance') {
-      return list.sort((a, b) => (a.distanceKm ?? 999) - (b.distanceKm ?? 999));
+    switch (sort) {
+      case 'distance':
+        return list.sort((a, b) => (a.distanceKm ?? 999) - (b.distanceKm ?? 999));
+      case 'confidence':
+        return list.sort((a, b) => b.confidenceScore - a.confidenceScore);
+      case 'freshness':
+        return list.sort((a, b) => hoursSince(a.priceDate) - hoursSince(b.priceDate));
+      case 'price':
+      default:
+        return list.sort((a, b) => a.avgPrice - b.avgPrice);
     }
-    return list;
   }, [data?.markets, sort]);
 
   const requestLocation = () => {
@@ -74,18 +92,21 @@ export function PriceComparisonPage() {
               )}
             </h1>
             <p className="text-slate-600">
-              {city?.name} · {data.priceDate} · {t('prices.savings')}: {formatPrice(data.savingsAmount)} (
-              {data.savingsPct}%)
+              {city?.name} · {data.priceDate} · {t('prices.savings')}:{' '}
+              {formatPrice(data.savingsAmount)} ({data.savingsPct}%)
             </p>
           </header>
 
           <section className="mb-4 flex flex-wrap gap-2">
-            <Button variant={sort === 'price' ? 'primary' : 'ghost'} onClick={() => setSort('price')}>
-              {t('common.sort_price_asc')}
-            </Button>
-            <Button variant={sort === 'distance' ? 'primary' : 'ghost'} onClick={() => setSort('distance')}>
-              {t('common.sort_distance')}
-            </Button>
+            {SORT_MODES.map((mode) => (
+              <Button
+                key={mode}
+                variant={sort === mode ? 'primary' : 'ghost'}
+                onClick={() => setSort(mode)}
+              >
+                {t(`common.sort_${mode === 'price' ? 'price_asc' : mode}`)}
+              </Button>
+            ))}
             <Button variant="secondary" onClick={requestLocation}>
               {t('markets.use_my_location')}
             </Button>
@@ -108,44 +129,61 @@ export function PriceComparisonPage() {
               onAction={() => navigate('/produits')}
             />
           ) : (
-          <ul className="grid gap-4 md:grid-cols-2">
-            {markets.map((market: MarketPriceDto) => {
-              const isCheapest = data.cheapestMarket?.marketId === market.marketId;
-              return (
-                <li key={market.marketId}>
-                  <Card
-                    header={
-                      <span className="flex items-center justify-between gap-2">
-                        {market.marketName}
-                        {isCheapest && <Badge variant="success">{t('common.best_price')}</Badge>}
-                      </span>
-                    }
-                    footer={`${market.cityName} · ${market.marketType}`}
-                  >
-                    <p className="text-2xl font-bold text-primary">{formatPrice(market.avgPrice)}</p>
-                    <MarketTrendInline productId={validProductId!} marketId={market.marketId} />
-                    <p className="text-sm text-slate-500">
-                      {formatPrice(market.minPrice)} – {formatPrice(market.maxPrice)} / {market.unit}
-                    </p>
-                    {market.distanceKm != null && (
-                      <p className="text-sm">{market.distanceKm.toFixed(1)} km</p>
-                    )}
-                    <Button
-                      className="mt-3"
-                      variant="secondary"
-                      size="sm"
-                      onClick={() => navigate(`/historique/${validProductId}/${market.marketId}`)}
+            <ul className="grid gap-4 md:grid-cols-2">
+              {markets.map((market: MarketPriceDto) => {
+                const isCheapest = data.cheapestMarket?.marketId === market.marketId;
+                return (
+                  <li key={market.marketId}>
+                    <Card
+                      header={
+                        <span className="flex flex-wrap items-center justify-between gap-2">
+                          {market.marketName}
+                          {isCheapest && (
+                            <Badge variant="success">{t('common.best_price')}</Badge>
+                          )}
+                        </span>
+                      }
+                      footer={`${market.cityName} · ${market.marketType}`}
                     >
-                      {t('prices.view_trend')}
-                    </Button>
-                    <Link to={`/marche/${market.marketId}`} className="mt-2 block text-sm text-secondary underline">
-                      {t('markets.view_sheet')}
-                    </Link>
-                  </Card>
-                </li>
-              );
-            })}
-          </ul>
+                      <p className="text-2xl font-bold text-primary">
+                        {formatPrice(market.avgPrice)}
+                      </p>
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        <ConfidenceLevelBadge score={market.confidenceScore} />
+                        <FreshnessBadge priceDate={market.priceDate} />
+                      </div>
+                      <MarketTrendInline
+                        productId={validProductId!}
+                        marketId={market.marketId}
+                      />
+                      <p className="text-sm text-slate-500">
+                        {formatPrice(market.minPrice)} – {formatPrice(market.maxPrice)} /{' '}
+                        {market.unit}
+                      </p>
+                      {market.distanceKm != null && (
+                        <p className="text-sm">{market.distanceKm.toFixed(1)} km</p>
+                      )}
+                      <Button
+                        className="mt-3"
+                        variant="secondary"
+                        size="sm"
+                        onClick={() =>
+                          navigate(`/historique/${validProductId}/${market.marketId}`)
+                        }
+                      >
+                        {t('prices.view_trend')}
+                      </Button>
+                      <Link
+                        to={`/marche/${market.marketId}`}
+                        className="mt-2 block text-sm text-secondary underline"
+                      >
+                        {t('markets.view_sheet')}
+                      </Link>
+                    </Card>
+                  </li>
+                );
+              })}
+            </ul>
           )}
         </>
       )}

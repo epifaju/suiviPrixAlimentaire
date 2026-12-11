@@ -26,7 +26,8 @@ export function MarketDetailPage() {
   const id = Number(marketId);
   const { data: market, isLoading: loadingMarket } = useMarket(id);
   const { data: sheet, isLoading: loadingSheet } = useMarketPriceSheet(id);
-  const { data: shortages = [] } = useStockShortages(id);
+  const { data: shortagesPage } = useStockShortages(id);
+  const shortages = shortagesPage?.content ?? [];
   const reportShortage = useReportStockShortage();
   const [showReport, setShowReport] = useState(false);
   const [productId, setProductId] = useState(0);
