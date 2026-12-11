@@ -31,6 +31,8 @@ services:
       DB_PASS: ${DB_PASS}
       JWT_SECRET: ${JWT_SECRET}
       JWT_EXPIRATION: ${JWT_EXPIRATION:-86400000}
+      # Env-only — obligatoire en profil prod (voir docs/PHASE2.md)
+      PARTNER_API_KEY: ${PARTNER_API_KEY}
     depends_on:
       postgres:
         condition: service_healthy

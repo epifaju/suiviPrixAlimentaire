@@ -41,6 +41,7 @@ export function DashboardPageStep10() {
         <p className="text-slate-600">
           {t('nav.dashboard')} · {t('step10:dashboard.refresh_hint')}
         </p>
+        <p className="mt-1 text-sm text-slate-500">{t('step10:dashboard.pilot_hint')}</p>
       </header>
 
       <DashboardStatsCards />

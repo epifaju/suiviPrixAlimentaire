@@ -28,6 +28,7 @@ Définir des secrets forts :
 
 - `DB_PASS` — mot de passe PostgreSQL  
 - `JWT_SECRET` — chaîne aléatoire ≥ 32 caractères  
+- `PARTNER_API_KEY` — clé API partenaire (**env-only**, jamais en dur ni dans git ; obligatoire en profil prod pour `/api/v1/partner/*`)
 
 ## 4. Démarrer la stack
 
@@ -84,6 +85,10 @@ git pull
 docker compose -f docker-compose.prod.yml --env-file .env.prod build
 docker compose -f docker-compose.prod.yml --env-file .env.prod up -d
 ```
+
+## 8. CI
+
+GitHub Actions (`.github/workflows/ci.yml`) : sur push/PR vers `main`, job **backend** (`./mvnw -B test`, JDK 21) et job **frontend** (`npm ci` / `npm test` / `npm run build`, Node 20). Aucun secret requis pour la CI.
 
 ## Dépannage
 

@@ -1,6 +1,6 @@
 // ============================================================
 // Fichier : backend/src/main/java/com/foodprice/service/StatisticsService.java
-// Étape   : 6 – Consultation prix & statistiques
+// Étape   : P2 – KPIs pilote (docs/PILOT.md §6)
 // Rôle    : Statistiques tableau de bord et volatilité
 // ============================================================
 package com.foodprice.service;
@@ -20,7 +20,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.List;
 
 @Service
@@ -29,31 +31,36 @@ public class StatisticsService {
 
     private final StatisticsRepository statisticsRepository;
 
+    /**
+     * KPIs dashboard admin / analyste (pilote §6).
+     *
+     * <p>{@code approvalRate} sur {@code [J-6, J]} :
+     * {@code ROUND(100 * COUNT(APPROVED) / COUNT(APPROVED|REJECTED|CORRECTED), 2)} ;
+     * {@code 0} si aucun relevé traité. Voir {@link DashboardStatsDto}.</p>
+     */
     @Transactional(readOnly = true)
     @PreAuthorize("hasAnyRole('ANALYST', 'ADMIN')")
     public DashboardStatsDto getDashboardStats() {
         LocalDate today = LocalDate.now();
-        LocalDate weekAgo = today.minusDays(6);
+        LocalDate weekStart = weekStartInclusive(today);
+        Instant weekStartInstant = weekStartInstantUtc(today);
 
-        List<ActivityStatDto> topProducts = statisticsRepository.findTopProductsByActivity(weekAgo, today).stream()
+        List<ActivityStatDto> topProducts = statisticsRepository.findTopProductsByActivity(weekStart, today).stream()
                 .map(this::toActivityStat)
                 .toList();
 
-        List<ActivityStatDto> topMarkets = statisticsRepository.findTopMarketsByActivity(weekAgo, today).stream()
+        List<ActivityStatDto> topMarkets = statisticsRepository.findTopMarketsByActivity(weekStart, today).stream()
                 .map(this::toActivityStat)
                 .toList();
-
-        BigDecimal approvalRate = statisticsRepository.approvalRateBetween(weekAgo, today);
-        if (approvalRate == null) {
-            approvalRate = BigDecimal.ZERO;
-        }
 
         return new DashboardStatsDto(
                 statisticsRepository.countEntriesOnDate(today),
                 statisticsRepository.countPendingValidations(),
                 statisticsRepository.countAnomalies(),
-                approvalRate,
-                statisticsRepository.countActiveCollectors(weekAgo, today),
+                resolveApprovalRate(weekStart, today),
+                statisticsRepository.countActiveCollectors(weekStart, today),
+                statisticsRepository.countActiveMarketsOnDate(today),
+                statisticsRepository.countDistinctUsersWithAuditSince(weekStartInstant),
                 topProducts,
                 topMarkets,
                 statisticsRepository.countAlertNotificationsOnDate(today)
@@ -71,6 +78,28 @@ public class StatisticsService {
                 .map(this::toVolatilityDto);
 
         return PageResponse.from(page);
+    }
+
+    /**
+     * Début inclusif de la fenêtre 7 jours calendaires : {@code J-6}.
+     */
+    static LocalDate weekStartInclusive(LocalDate today) {
+        return today.minusDays(6);
+    }
+
+    /**
+     * Instant UTC du début du jour {@code J-6} pour le WAU sur {@code audit_logs}.
+     */
+    static Instant weekStartInstantUtc(LocalDate today) {
+        return weekStartInclusive(today).atStartOfDay(ZoneOffset.UTC).toInstant();
+    }
+
+    /**
+     * Taux d'approbation (%) sur {@code [fromDate, toDate]} ; {@code 0} si null / aucun traité.
+     */
+    private BigDecimal resolveApprovalRate(LocalDate fromDate, LocalDate toDate) {
+        BigDecimal approvalRate = statisticsRepository.approvalRateBetween(fromDate, toDate);
+        return approvalRate != null ? approvalRate : BigDecimal.ZERO;
     }
 
     private ActivityStatDto toActivityStat(ActivityCountProjection projection) {

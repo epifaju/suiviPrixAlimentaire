@@ -32,15 +32,23 @@ export interface ActivityStatDto {
   entryCount: number;
 }
 
+/** Alias aligné sur le contrat dashboard admin / stats. */
+export type DashboardStats = DashboardStatsDto;
+
 export interface DashboardStatsDto {
   totalEntriesToday: number;
   pendingValidations: number;
   anomaliesCount: number;
+  /** Taux d'approbation en % (0–100). */
   approvalRate: number;
   activeCollectors: number;
   topProductsByActivity: ActivityStatDto[];
   topMarketsByActivity: ActivityStatDto[];
   priceAlerts: number;
+  /** Marchés avec au moins un relevé aujourd'hui (KPI pilote). Backend P2. */
+  activeMarketsToday?: number;
+  /** Utilisateurs actifs sur 7 jours — WAU (KPI pilote). Backend P2. */
+  weeklyActiveUsers?: number;
 }
 
 export interface ProductVolatilityDto {

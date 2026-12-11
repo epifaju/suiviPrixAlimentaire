@@ -1,6 +1,6 @@
 // ============================================================
 // Fichier : backend/src/main/java/com/foodprice/controller/StatisticsController.java
-// Étape   : 6 – Consultation prix & statistiques
+// Étape   : P2 – KPIs pilote
 // Rôle    : Endpoints statistiques admin / analyste
 // ============================================================
 package com.foodprice.controller;
@@ -34,7 +34,14 @@ public class StatisticsController {
     private final StatisticsService statisticsService;
 
     @GetMapping("/dashboard")
-    @Operation(summary = "Tableau de bord", description = "Indicateurs clés du jour et de la semaine")
+    @Operation(
+            summary = "Tableau de bord",
+            description = """
+                    Indicateurs clés du jour et de la semaine (pilote) :
+                    totalEntriesToday, approvalRate [J-6,J], activeMarketsToday,
+                    weeklyActiveUsers (WAU via audit_logs depuis début J-6 UTC).
+                    """
+    )
     public ResponseEntity<ApiResponse<DashboardStatsDto>> getDashboard() {
         return ResponseEntity.ok(ApiResponse.ok(statisticsService.getDashboardStats()));
     }

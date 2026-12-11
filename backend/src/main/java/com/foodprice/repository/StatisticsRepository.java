@@ -1,6 +1,6 @@
 // ============================================================
 // Fichier : backend/src/main/java/com/foodprice/repository/StatisticsRepository.java
-// Étape   : 6 – Consultation prix & statistiques
+// Étape   : P2 – KPIs pilote (agrégats dashboard)
 // Rôle    : Requêtes natives pour le tableau de bord admin
 // ============================================================
 package com.foodprice.repository;
@@ -16,6 +16,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
 
 public interface StatisticsRepository extends JpaRepository<PriceEntry, Long> {
@@ -57,6 +58,27 @@ public interface StatisticsRepository extends JpaRepository<PriceEntry, Long> {
             WHERE price_date BETWEEN :fromDate AND :toDate
             """, nativeQuery = true)
     long countActiveCollectors(@Param("fromDate") LocalDate fromDate, @Param("toDate") LocalDate toDate);
+
+    /**
+     * Marchés actifs le jour donné : distinct {@code market_id} ayant au moins
+     * un relevé (tous statuts) sur {@code price_date = :date}.
+     */
+    @Query(value = """
+            SELECT COUNT(DISTINCT market_id) FROM price_entries
+            WHERE price_date = :date
+            """, nativeQuery = true)
+    long countActiveMarketsOnDate(@Param("date") LocalDate date);
+
+    /**
+     * WAU : utilisateurs distincts avec au moins une ligne {@code audit_logs}
+     * depuis {@code :since} ({@code user_id} non null).
+     */
+    @Query(value = """
+            SELECT COUNT(DISTINCT user_id) FROM audit_logs
+            WHERE user_id IS NOT NULL
+              AND created_at >= :since
+            """, nativeQuery = true)
+    long countDistinctUsersWithAuditSince(@Param("since") Instant since);
 
     @Query(value = """
             SELECT COUNT(*) FROM alert_notifications
